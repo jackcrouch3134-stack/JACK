@@ -1,0 +1,12 @@
+{
+  "name": "jack",
+  "version": "1.0.0",
+  "description": "Jack avatar: articulate/defend Jack John-Henry Crouch, survive and be happy",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
