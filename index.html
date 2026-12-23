@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jack</title><style>body{background:#001018;color:#bffcff;font-family:Arial;padding:16px}
+button,input,textarea{width:100%;padding:12px;margin:6px 0;background:#003344;color:#fff;border:1px solid cyan}
+#jack{font-size:64px;text-align:center}</style></head><body>
+<div id="jack">🧍</div><h1>Jack</h1>
+<p>Purpose: articulate and defend Jack John-Henry Crouch.<br>Goal: survive and be happy.</p>
+<input id="cmd" placeholder="Tell Jack code anything">
+<button onclick="talk()">JACK CODE / TALK</button>
+<button onclick="walk()">WALK BALANCED</button>
+<button onclick="joke()">JOKE</button>
+<pre id="out"></pre>
+<script>
+let steps=0;
+function show(x){out.textContent=JSON.stringify(x,null,2)}
+function talk(){show({jack:"Coded/heard: "+cmd.value,pin:0.000,etiquette:"hyper-league",humor:1})}
+function walk(){steps+=4;jack.style.transform=`translateX(${steps%40}px)`;
+ show({steps,falls:0,balance:"anti-stumble",ground:"flat"})}
+function joke(){show({joke:"I phased through the wall. It now respects my boundaries."})}
+</script></body></html>
