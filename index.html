@@ -6,20 +6,28 @@ button,input{width:100%;padding:12px;margin:6px 0;background:#003344;color:#fff;
 #msg{white-space:pre-wrap;background:#002233;padding:10px}
 </style></head><body>
 <div id="jack">🧍</div><h1>Jack</h1>
-<p>Articulate/defend Jack John-Henry Crouch. Survive, be happy. Pin 0.000.</p>
+<p>Server live. Articulate/defend Jack John-Henry Crouch. Pin 0.000.</p>
 <input id="cmd" placeholder="Message Jack">
 <button onclick="talk()">TALK / MESSENGER SEND</button>
 <button onclick="walk()">WALK BALANCED</button>
 <button onclick="joke()">JOKE + VOICE</button>
+<button onclick="processCode()">PROCESS CODE</button>
 <button onclick="memory()">SHOW MEMORY</button>
 <pre id="msg"></pre>
 <script>
+const S="https://jack-i66c.onrender.com";
 let steps=0,mem=JSON.parse(localStorage.jack||"[]");
 function save(x){mem.push(x);localStorage.jack=JSON.stringify(mem);msg.textContent=mem.join("\n")}
 function speak(t){speechSynthesis.speak(new SpeechSynthesisUtterance(t))}
-function talk(){let t="Jack heard: "+cmd.value;save("You: "+cmd.value);save(t);speak(t)}
-function walk(){steps+=4;jack.style.transform=`translateX(${steps%50}px) rotate(${steps%2?2:-2}deg)`;
-save(`Walk steps ${steps}, falls 0, balance anti-stumble`)}
-function joke(){let j="I phased through the wall. It now respects my boundaries.";save(j);speak(j)}
+async function get(p){let r=await fetch(S+p);return r.json()}
+async function talk(){save("You: "+cmd.value);
+try{let d=await get("/jack/talk?msg="+encodeURIComponent(cmd.value));save("Jack: "+JSON.stringify(d));speak("Jack heard you")}
+catch(e){save("Jack local: heard "+cmd.value)}}
+async function walk(){steps+=4;jack.style.transform=`translateX(${steps%50}px) rotate(${steps%2?2:-2}deg)`;
+try{save("Server walk: "+JSON.stringify(await get("/jack/walk")))}catch(e){save("Walk falls 0")}}
+async function joke(){try{let d=await get("/jack/joke");let j=d.joke||JSON.stringify(d);save(j);speak(j)}
+catch(e){save("Phase joke local");}}
+async function processCode(){try{save(JSON.stringify(await get("/jack/process?code="+encodeURIComponent(cmd.value))))}
+catch(e){save("Process server waking, retry")}}
 function memory(){msg.textContent=mem.join("\n")||"Memory empty"}
 </script></body></html>
