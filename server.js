@@ -17,7 +17,13 @@ app.get("/jack", ...);
 app.get("/jack/talk", ...);
 app.get("/jack/walk", ...);
 app.get("/jack/joke", ...);
-app.get("/jack/process", ...);
+app.get("/jack/process",(req,res)=>{
+  const m=String(req.query.code||"").match(/^\s*(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if(!m) return res.json({error:"Use math like 2+2"});
+  const a=+m[1], b=+m[3];
+  const result={"+":a+b,"-":a-b,"*":a*b,"/":b?a/b:null}[m[2]];
+  res.json({code:req.query.code,result});
+});
 app.get("/jack/process",(req,res)=>{try{res.json({code:req.query.code,result:eval(req.query.code)})}catch(e){res.json({error:String(e)})}});
 app.get("/jack/process",(req,res)=>{
   const m=String(req.query.code||"").match(/^\s*(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*$/);
