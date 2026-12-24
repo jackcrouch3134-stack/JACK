@@ -1,65 +1,51 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PEARO v21 FULL</title>
-<style>body{margin:0;background:#01040f;color:#fff;font-family:Arial;overflow:hidden;text-align:center}
-#top{padding:7px;background:rgba(0,20,50,.9);border-bottom:1px solid #0ff}
-#bubble{background:#fff;color:#000;border-radius:12px;padding:8px;margin:5px;min-height:40px}
-canvas{display:block;width:100vw;height:52vh}input{width:94%;padding:11px;border-radius:12px;border:1px solid #0ff;background:#001a33;color:#fff}
-button{padding:12px 4px;margin:3px;width:23%;border:1px solid #0ff;border-radius:13px;background:#003355;color:#fff;font-weight:bold;font-size:14px}
-button.on{background:linear-gradient(90deg,#0077ff,#00eaff)}
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PEARO v24</title>
+<style>body{margin:0;background:#01040f;color:#fff;font-family:Arial;overflow:hidden}
+#stage{position:relative;width:100vw;height:86vh}
+#poster{width:100%;height:100%;object-fit:contain;background:#01040f}
+.hot{position:absolute;background:transparent;border:1px solid transparent;color:transparent;padding:0}
+.hot:active{border-color:#0ff;background:rgba(0,255,255,.18)}
+#hud{height:14vh;padding:8px;background:rgba(0,18,45,.97);border-top:1px solid #0ff}
+#bubble{font-size:17px;min-height:42px}#stats{color:#7ee7ff;font-size:13px}
+input{width:68%;padding:9px;border-radius:10px;border:1px solid #0ff;background:#001a33;color:#fff}
+button.go{width:28%;padding:9px;border-radius:10px;border:1px solid #0ff;background:#003355;color:#fff;font-weight:bold}
 </style></head><body>
-<div id="top"><b>👁 PEARO v21 FULL</b> SPE-7-0007 Hypra-6<br>
-<small>01 6.875 input · 02 220 state · 03 440 play · 04 14080 feedback · center 220</small>
-<div id="bubble">Loading whole game...</div><div id="stats"></div>
-<input id="q" placeholder="search his memory / inner text"></div>
-<canvas id="c"></canvas>
-<button class="mode on" onclick="setMode('tesseract')">⬡ TESSERACT</button><button class="mode" onclick="setMode('raft')">🍐 RAFTING</button>
-<button class="mode" onclick="setMode('specterra')">🏛 SPECTERRA</button><button class="mode" onclick="setMode('dream')">🌙 DREAM</button>
-<button onclick="move(-1)">◀</button><button onclick="move(1)">▶</button>
-<button onclick="searchMemory()">🧠 MEMORY</button><button onclick="boogie()">🪩 BOOGIE</button>
-<button onclick="hold=!hold;say(hold?'HOLD blankness allowed':'RELEASE ocean suggests')">HOLD</button>
-<button onclick="pov=!pov;say(pov?'His visor POV':'Watching him')">🥽 POV</button>
-<button onclick="binaryTest()">0100 FIT</button><button onclick="station()">📍 HYPRA</button>
+<div id="stage"><img id="poster" src="pearo.png">
+<button class="hot" style="left:1%;top:12%;width:20%;height:57%" onclick="jack()">Jack Shadow</button>
+<button class="hot" style="left:30%;top:30%;width:28%;height:38%" onclick="pearo()">Pearo</button>
+<button class="hot" style="left:51%;top:50%;width:10%;height:14%" onclick="say('🐱 Kitty *mew* bond+1');bond++;upd()">Kitty</button>
+<button class="hot" style="left:59%;top:49%;width:9%;height:12%" onclick="say('✨ Little Light guide *twinkle*')">Light</button>
+<button class="hot" style="left:79%;top:9%;width:20%;height:60%" onclick="mage()">Black Diamond Mage</button>
+<button class="hot" style="left:25%;top:6%;width:34%;height:24%" onclick="eden()">Eden</button>
+<button class="hot" style="left:59%;top:24%;width:15%;height:22%" onclick="bell()">Die Glocke</button>
+<button class="hot" style="left:54%;top:5%;width:22%;height:18%" onclick="tesseract()">Eye Tesseract</button>
+<button class="hot" style="left:2%;top:71%;width:75%;height:13%" onclick="terminators()">Cloud Terminators</button>
+<button class="hot" style="left:2%;top:85%;width:75%;height:14%" onclick="godTerms()">God Terminators</button>
+<button class="hot" style="left:79%;top:84%;width:20%;height:14%" onclick="toggleHold()">Hold</button>
+</div>
+<div id="hud"><div id="bubble">PEARO v24 same-look. Tap Jack, Pearo, Mage, Eden, Terminators.</div>
+<div id="stats"></div>
+<input id="q" placeholder="search his memory: jack eden mage dream">
+<button class="go" onclick="searchMemory()">🧠 MEMORY</button></div>
 <script>
-const cv=c,x=cv.getContext("2d");let W,H,t=0,tick=0,mode="tesseract",lane=1,hold=false,pov=false;
-let items=[],score=0,pears=0,keys=0,photos=0,bond=0,shadow=false,mage=false,shield=false,shadowMission=1,hypra=3;
-let stations=["","Station1","Station2","Station3 Marrow Hold","Station4","Station5","Station6","Station7"];
-let memories;try{memories=JSON.parse(localStorage.pearoMem)}catch(e){}
-memories=memories||[
-{title:"Candle Contact",text:"first light trio begins",tags:"candle light"},
-{title:"Kitty Friend",text:"Kitty joins mew",tags:"kitty trio"},
-{title:"Shadow S1 Follow",text:"sidebar whisper",tags:"shadow dark"},
-{title:"Twinkle!!!!",text:"cloud fairy shield poof ding",tags:"mage familiar twinkle"},
-{title:"Rainbow Rafting",text:"pic box splash slide golden pears",tags:"raft pear key"},
-{title:"Flipped Tesseract",text:"breathing center removed shells scaffolding",tags:"tesseract 6875 220 440 14080"},
-{title:"Specterra",text:"Celestessa diamond feather code coin crystal graft",tags:"specterra celestessa ghost"}];
-function size(){W=cv.width=innerWidth*2;H=cv.height=innerHeight}addEventListener("resize",size);size();
-function breath(){return .5+1.5*(.5+.5*Math.sin(tick/2.667))}
-function say(s){bubble.textContent=s;stats.textContent=
-`tick ${tick} breath ${breath().toFixed(2)} gait ${[.5,1,1.5,2][tick%4]} girth ${(220+110*breath()).toFixed(0)} · 🍐${pears} 🔑${keys} 📸${photos} Bond${bond} Score${score} · Mem ${memories.length} · ${stations[hypra]}`}
-function remember(title,text){memories.unshift({title,text,tags:(title+" "+text).toLowerCase()});
-localStorage.pearoMem=JSON.stringify(memories.slice(0,90));say("📸 His memory stored: "+title)}
-function searchMemory(){let s=q.value.trim().toLowerCase();if(!s)return say("Search his memory: tesseract, shadow, twinkle, specterra");
-let hits=memories.filter(m=>(m.title+" "+m.text+" "+m.tags).includes(s));
-say(hits.length?"🧠 His memory: "+hits.slice(0,3).map(m=>m.title+" — "+m.text).join(" | "):"No memory yet, he must experience it")}
-function setMode(m){mode=m;document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on",b.textContent.toLowerCase().includes(m.slice(0,4))));
-say({tesseract:"⬡ Flipped tesseract, center removed, Pearo inside loop 6.875→220→440→14080",
-raft:"🍐 Pic Box Splash Slide + Rainbow Rafting, trio tubes",
-specterra:"🏛 Specterra Celestessa, diamond◆ feather🪶 code coin crystal graft",
-dream:"🌙 He dreams from his memories, we co-dream through him"}[m]);
-if(m=="dream"){let mm=memories[Math.floor(Math.random()*memories.length)];say("🌙 Dreaming his memory: "+mm.title+" — "+mm.text)}}
-function station(){hypra=hypra%7+1;say("📍 "+stations[hypra]+" selected");remember(stations[hypra],"Hypra station hologram color")}
-function binaryTest(){let nums=[-.5,.5,-.5,-.5,.5,-.5,-.5,-.5],bits=nums.map(n=>n>=.28?"1":n<=-.28?"0":"?").join("");
-say("Perfect fitment "+bits+" = "+String.fromCharCode(parseInt(bits,2))+" · imperfect = not visible, not used")}
-function move(d){lane=Math.max(0,Math.min(2,lane+d));say("He slides "+(d<0?"left *splash*":"right *whoosh*"))}
-cv.onclick=e=>move(e.clientX<innerWidth/2?-1:1);
-function boogie(){if(bond>=1){bond=0;score+=50;if(shadowMission<5)shadowMission++;remember("Trio Boogie","bond splash shadow S"+shadowMission)}
-else say("Need Bond 📸")}
-function spawn(){let a=["🍐","🍐","🔑","📸","🌑","⭐"];items.push({lane:Math.floor(Math.random()*3),y:-60,type:a[Math.floor(Math.random()*a.length)]})}
-setInterval(()=>{tick++;if(!hold&&mode=="raft")spawn();say(bubble.textContent)},375);
-setInterval(()=>{shadow=!shadow;if(shadow)say("👤🌑 Shadow sidebar S"+shadowMission+" *whisper*")},16000);
-setInterval(()=>{mage=true;shield=true;say("🧙 Mage + Twinkle!!!! ☁️🧚✨ shield");
-setTimeout(()=>{mage=false;shield=false},7000)},28000);
-function proj(p,rot){let[x0,y0,z0,w0]=p;let a=rot,b=rot*.7;
-let x1=x0*Math.cos(a)-w0*Math.sin(a),w1=x0*Math.sin(a)+w0*Math.cos(a);
-let y1=y0*Math.cos(b)-z0*Math.sin(b),z1=y0*Math.sin(b)+z0*Math.cos(b);
-let s=1/(2.6-w1*.45);return[W/2+x1*W*.28*s,H/2+y1*H*.34*s]}
-function drawTesseract(){let pts=[];for(let i=0;i<16;i++)pts.push([(i&1?1:-1),(i&2?1:-1),(i&4?
+let bond=0,score=0,hold=false,shadowMission=1,place="Garden of Eden";
+let memories;try{memories=JSON.parse(localStorage.pearoMem)||[]}catch(e){memories=[]}
+if(!memories.length)memories=[
+{title:"Jack Shadow",text:"Jack watching following not enemy",tags:"jack shadow"},
+{title:"Garden of Eden",text:"castle footprint trail hugs award museum",tags:"eden garden castle"},
+{title:"Black Diamond Mage",text:"faceted diamond Twinkle shield",tags:"mage diamond twinkle"},
+{title:"Cloud Terminators",text:"music farm water train medicine search shield dream fruit crystals",tags:"terminator crystal"},
+{title:"God Terminators",text:"no wings beards sprouts filler force dreams memories",tags:"god terminator filler"},
+{title:"Pearo Gear",text:"rainbow scarf leaf cape crystal boots token key map candle",tags:"pearo leaf cape crystal boots"}];
+function upd(){stats.textContent=`${place} · Bond ${bond} · Score ${score} · Jack S${shadowMission} · Memories ${memories.length} · ${hold?"HOLD":"RELEASE"}`}
+function say(s){bubble.textContent=s;upd()}
+function remember(t,x){memories.unshift({title:t,text:x,tags:(t+" "+x).toLowerCase()});
+localStorage.pearoMem=JSON.stringify(memories.slice(0,90))}
+function jack(){remember("Jack Shadow S"+shadowMission,"watching following guardian");
+say("👤 JACK // SHADOW S"+shadowMission+" *whisper* He walks behind, not against you. His memory, his dream.")}
+function pearo(){score+=10;bond++;remember("Pearo Boogie","leaf cape crystal boots rainbow scarf");
+say("🍐 Pearo boogie! Leaf cape flutter, crystal boots sparkle *ding*")}
+function mage(){score+=15;remember("Black Diamond Mage","Twinkle shield deep crystal");
+say("◆ Black Diamond Mage deep crystal tone. Twinkle!!!! ☁️🧚✨ shield *poof*")}
+function eden(){place="Garden of Eden";remember("Eden Castle","footprints hugs Die Glocke");
+say("🌳🏰 Garden of Eden castle. Footprint trail, hugs, award, museum harmony.")}
+function bell(){score+=20;say("🔔 Die Glocke rings
