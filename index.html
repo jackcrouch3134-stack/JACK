@@ -1,70 +1,111 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jack Computer v14</title>
-<style>body{margin:0;background:#001018;color:#fff;font-family:Arial;overflow:hidden}
-#top{padding:8px;background:#002233;border-bottom:1px solid cyan}#bubble{background:#fff;color:#000;padding:8px;border-radius:10px}
-#pc{height:72vh;background:linear-gradient(135deg,#004466,#001122);position:relative;overflow:hidden}
-.icon{width:74px;text-align:center;padding:8px;cursor:pointer;font-size:13px}.icon span{font-size:36px;display:block}
-.win{position:absolute;left:4%;top:4%;width:92%;height:88%;background:#eef4f8;color:#111;border-radius:10px;overflow:hidden;box-shadow:0 8px 30px #000}
-.bar{background:#123;color:#fff;padding:9px;display:flex;justify-content:space-between}.bar button{background:#c33;color:#fff;border:0;padding:4px 10px}
-.body{padding:10px;height:calc(100% - 58px);overflow:auto}input,textarea,button{padding:10px;margin:3px 0;border:1px solid #789}
-input,textarea{width:96%}button{background:#0066aa;color:#fff}#term{background:#000;color:#0f0;font-family:monospace;white-space:pre-wrap;min-height:220px;padding:8px}
-#ui{padding:7px;background:#002233}#ui button{width:24%;font-size:13px}iframe{width:100%;height:62%;border:1px solid #999;background:#fff}
-a{color:#0066cc}.file{padding:8px;border-bottom:1px solid #ccc;cursor:pointer}</style></head><body>
-<div id="top"><div id="bubble">Jack computer loading...</div><div id="stats"></div></div>
-<div id="pc"></div>
-<div id="ui"><input id="cmd" placeholder="search black holes, open browser, autonomy, what is gravity">
-<button onclick="talk()">TALK</button><button onclick="openApp('browser')">🌐 BROWSER</button><button onclick="openApp('terminal')">⌨️ TERMINAL</button><button onclick="toggleAuto()">🤖 AUTO</button>
-<button onclick="openApp('code')">💻 CODE</button><button onclick="openApp('files')">📁 FILES</button><button onclick="pearo('manual',true)">🧠 PEARO</button><button onclick="listen()">🎤 LISTEN</button></div>
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jack v16 Spectacular</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff;font-family:Arial;overflow:hidden;background:#01020f}
+#bg{position:fixed;inset:0}#wrap{position:relative;height:100vh;display:flex;flex-direction:column}
+#top{padding:9px;background:rgba(0,20,40,.55);backdrop-filter:blur(10px);border-bottom:1px solid #0ff8}
+#bubble{background:linear-gradient(90deg,#fff,#dff9ff);color:#001;padding:9px;border-radius:14px;box-shadow:0 0 22px #0ff7}
+#stats{font-size:13px;margin-top:5px;color:#bffcff}
+#stage{flex:1;display:grid;grid-template-columns:38% 62%;gap:8px;padding:8px;min-height:0}
+#jackbox,#pc{background:rgba(0,25,50,.48);border:1px solid #0ff7;border-radius:20px;backdrop-filter:blur(12px);box-shadow:0 0 35px #08f6,inset 0 0 35px #0ff2;overflow:hidden}
+#jackbox{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#jack{width:92%;max-height:72%;filter:drop-shadow(0 0 22px #0ff);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.ring{width:72%;height:26px;border:3px solid #0ff;border-radius:50%;box-shadow:0 0 24px #0ff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.55}}
+#thought{background:#fff;color:#000;border-radius:14px;padding:7px;margin:7px;font-size:14px}
+#pc{padding:10px;overflow:auto}.icon{display:inline-block;width:78px;text-align:center;padding:10px;cursor:pointer;border-radius:16px}
+.icon:hover{background:#0ff3}.icon span{font-size:40px;display:block;filter:drop-shadow(0 0 10px #0ff)}
+.win{background:rgba(235,250,255,.96);color:#06121f;border-radius:18px;padding:12px;min-height:96%;box-shadow:0 0 30px #000}
+input,textarea,button{padding:11px;margin:3px 0;border:1px solid #0aa;border-radius:10px}input,textarea{width:97%}
+button{background:linear-gradient(90deg,#0077ff,#00ccff);color:#fff;font-weight:bold;cursor:pointer}
+#ui{padding:8px;background:rgba(0,20,40,.65);backdrop-filter:blur(10px)}#ui button{width:24%;font-size:13px}
+pre{white-space:pre-wrap}.glow{color:#0ff;text-shadow:0 0 12px #0ff}
+@media(max-width:650px){#stage{grid-template-columns:34% 66%}#thought{font-size:12px}}
+</style></head><body><canvas id="bg"></canvas><div id="wrap">
+<div id="top"><div id="bubble">Jack spectacular loading...</div><div id="stats"></div></div>
+<div id="stage"><div id="jackbox">
+<svg id="jack" viewBox="0 0 300 430">
+<defs><linearGradient id="suit" x1="0" x2="1"><stop offset="0" stop-color="#0033aa"/><stop offset=".5" stop-color="#00aaff"/><stop offset="1" stop-color="#6600cc"/></linearGradient>
+<linearGradient id="visor" x1="0" x2="1"><stop offset="0" stop-color="#001a33"/><stop offset=".5" stop-color="#00eaff"/><stop offset="1" stop-color="#ff00cc"/></linearGradient></defs>
+<rect x="205" y="150" width="42" height="115" rx="16" fill="#101c2c"/><rect x="216" y="168" width="20" height="12" rx="5" fill="#0ff"/>
+<path d="M205 175 Q275 240 235 330" stroke="#0ff" stroke-width="6" fill="none"/><path d="M200 200 Q260 260 225 335" stroke="#f0c" stroke-width="4" fill="none"/>
+<path d="M118 300 L100 395" stroke="#101c2c" stroke-width="34" stroke-linecap="round"/><path d="M182 300 L200 395" stroke="#101c2c" stroke-width="34" stroke-linecap="round"/>
+<ellipse cx="92" cy="405" rx="34" ry="13" fill="#e8f6ff"/><ellipse cx="208" cy="405" rx="34" ry="13" fill="#e8f6ff"/>
+<path d="M82 190 L38 285" stroke="#0066dd" stroke-width="32" stroke-linecap="round"/><path d="M218 190 L262 285" stroke="#0066dd" stroke-width="32" stroke-linecap="round"/>
+<circle cx="34" cy="292" r="21" fill="#101c2c"/><circle cx="266" cy="292" r="21" fill="#101c2c"/><circle cx="34" cy="292" r="8" fill="#0ff"/><circle cx="266" cy="292" r="8" fill="#0ff"/>
+<ellipse cx="150" cy="235" rx="72" ry="105" fill="url(#suit)"/><ellipse cx="150" cy="250" rx="42" ry="72" fill="#07182c"/>
+<circle cx="150" cy="205" r="22" fill="#0ff"/><circle cx="150" cy="205" r="11" fill="#fff"/>
+<path d="M105 165 L125 310 M195 165 L175 310" stroke="#0ff" stroke-width="5"/>
+<ellipse cx="150" cy="105" rx="66" ry="76" fill="#f7c491"/><path d="M82 88 Q95 18 150 24 Q212 18 220 90 Q185 58 150 66 Q112 58 82 88" fill="#2b1c10"/>
+<rect x="66" y="78" width="168" height="62" rx="30" fill="#0a1420"/><rect x="78" y="88" width="144" height="42" rx="21" fill="url(#visor)"/>
+<circle cx="118" cy="109" r="8" fill="#fff"/><circle cx="182" cy="109" r="8" fill="#fff"/>
+<path d="M92 96 L145 96" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<rect x="52" y="92" width="20" height="48" rx="9" fill="#162638"/><rect x="228" y="92" width="20" height="48" rx="9" fill="#162638"/>
+<path d="M128 158 Q150 176 174 158" stroke="#7a3b22" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg><div class="ring"></div><div id="thought">💭 PEARO booting</div></div>
+<div id="pc"></div></div>
+<div id="ui"><input id="cmd" placeholder="search black hole, what is pearo, auto, dive">
+<button onclick="talk()">TALK</button><button onclick="app('browser')">🌐 WEB</button><button onclick="app('brain')">🧠 PEARO</button><button onclick="toggleAuto()">🤖 AUTO</button>
+<button onclick="app('code')">💻 CODE</button><button onclick="app('files')">📁 FILES</button><button onclick="dive=!dive;say(dive?'FULL DIVE SPECTACULAR':'Dive off')">🥽 DIVE</button><button onclick="desktop()">🏠 HOME</button></div></div>
 <script>
-let B=JSON.parse(localStorage.jackPC||"null")||{concepts:{jack:"agent",pearo:"Perceive Evaluate Associate Resolve Output",gravity:"force pulling down"},
-files:{"readme.txt":"JackOS. Browser has real web limits: iframe/CORS blocking is authentic.","ideas.txt":"Full dive, PEARO, autonomy."},
-self:{mood:80,energy:80,hunger:30,awareness:50,focus:"computer"},trace:[],history:[]};
-let auto=false,currentFile="readme.txt";
-const pc=document.getElementById("pc");
-function save(){localStorage.jackPC=JSON.stringify(B);stats.textContent=`Awareness ${B.self.awareness}% Mood${B.self.mood} Energy${B.self.energy} Concepts ${Object.keys(B.concepts).length} Files ${Object.keys(B.files).length} Auto:${auto?"ON":"OFF"} Focus:${B.self.focus}`}
-function say(s){bubble.textContent=s;save();try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s))}catch(e){}}
-function learn(k,v){k=k.toLowerCase().trim().slice(0,50);if(k){B.concepts[k]=v;B.self.awareness=Math.min(100,B.self.awareness+1)}}
-function desktop(){pc.innerHTML=["browser|🌐|Browser","terminal|⌨️|Terminal","code|💻|Code","files|📁|Files","notes|📝|Notes","calc|🧮|Calculator"]
-.map(a=>{let[x,i,n]=a.split("|");return `<div class="icon" onclick="openApp('${x}')"><span>${i}</span>${n}</div>`}).join("")+
-`<div style="position:absolute;right:10px;bottom:8px;font-size:70px">🧍🥽</div><div style="position:absolute;right:8px;bottom:88px;background:#fff;color:#000;padding:7px;border-radius:10px">💭 ${B.self.focus}</div>`}
-function win(title,html){pc.innerHTML=`<div class="win"><div class="bar"><b>${title}</b><button onclick="desktop()">X</button></div><div class="body">${html}</div></div>`}
-function openApp(app){B.self.focus=app;pearo("open "+app,false);
-if(app=="browser")win("🌐 Jack Browser",`<input id="q" placeholder="Search web or enter URL"><button onclick="searchWeb()">SEARCH</button>
-<button onclick="loadURL()">OPEN URL</button><div id="results">Real search via Wikipedia/DuckDuckGo APIs. Many sites block iframes authentically.</div><iframe id="frame"></iframe>`);
-if(app=="terminal")win("⌨️ Terminal",`<div id="term">JackOS terminal. Type help\n</div><input id="tin" placeholder="help, ls, cat readme.txt, search gravity, learn cat is animal"><button onclick="terminal()">RUN</button>`);
-if(app=="code")win("💻 Code Editor",`<textarea id="code" rows="7">print("hello Jack computer");\nprint(Object.keys(brain.concepts))</textarea>
-<button onclick="runCode()">RUN</button><button onclick="saveCode()">SAVE AS app.js</button><pre id="out"></pre>`);
-if(app=="files")win("📁 Files",Object.keys(B.files).map(f=>`<div class="file" onclick="openFile('${f}')">📄 ${f}</div>`).join("")+
-`<input id="newfile" placeholder="newfile.txt"><button onclick="createFile()">CREATE</button>`);
-if(app=="notes")openFile("ideas.txt");
-if(app=="calc")win("🧮 Calculator",`<input id="expr" placeholder="2+2*10"><button onclick="calc()">=</button><h2 id="ans"></h2>`);
-save()}
-async function searchWeb(query){let q=(query||document.getElementById("q").value).trim();if(!q)return;
-let r=document.getElementById("results");if(r)r.innerHTML="Searching...";B.history.unshift(q);pearo("search "+q,false);
-try{let d=await(await fetch("https://en.wikipedia.org/w/api.php?action=opensearch&limit=6&namespace=0&format=json&origin=*&search="+encodeURIComponent(q))).json();
-let html="<h3>Results: "+q+"</h3>";d[1].forEach((title,i)=>{html+=`<p><a href="#" onclick="readWiki('${title.replace(/'/g,"")}');return false">${title}</a><br>${d[2][i]||""}</p>`});
-if(r)r.innerHTML=html||"No results.";if(d[1][0])await readWiki(d[1][0],true);
-}catch(e){if(r)r.innerHTML="Search failed: network/CORS limit. "+e.message;say("Search hit authentic web limitation.")}}
-async function readWiki(title,quiet){try{let d=await(await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title))).json();
-learn(title,d.extract||"");let r=document.getElementById("results");
-if(r)r.innerHTML=`<h3>${d.title}</h3><p>${d.extract}</p><p><a target="_blank" href="${d.content_urls.desktop.page}">Open full page</a></p>`;
-say((quiet?"Learned: ":"")+title+". "+(d.extract||"").slice(0,180));
-}catch(e){say("Could not read page. CORS/network limit.")}}
-function loadURL(){let u=document.getElementById("q").value.trim();if(!u.startsWith("http"))u="https://"+u;
-document.getElementById("frame").src=u;document.getElementById("results").innerHTML="Loading "+u+"<br>If blank: site sends X-Frame-Options/CSP blocking embedding. Authentic browser limit. Use SEARCH instead.";
-pearo("open url "+u,false);say("Opening URL. Blank means site blocks embedding.")}
-function terminal(){let v=document.getElementById("tin").value.trim(),t=document.getElementById("term");t.textContent+="> "+v+"\n";pearo("terminal "+v,false);
-if(v=="help")t.textContent+="ls, cat FILE, search QUERY, learn X is Y, concepts, clear\n";
-else if(v=="ls")t.textContent+=Object.keys(B.files).join("\n")+"\n";
-else if(v.startsWith("cat "))t.textContent+=(B.files[v.slice(4)]||"file not found")+"\n";
-else if(v.startsWith("search ")){openApp("browser");setTimeout(()=>{document.getElementById("q").value=v.slice(7);searchWeb()},100)}
-else if(v.startsWith("learn ")){let m=v.match(/learn (.+?) is (.+)/);if(m){learn(m[1],m[2]);t.textContent+="stored\n"}}
-else if(v=="concepts")t.textContent+=Object.entries(B.concepts).map(([k,v])=>k+" = "+v).join("\n")+"\n";
-else if(v=="clear")t.textContent="";else t.textContent+="unknown command\n";save()}
-function runCode(){let out=[];pearo("run code",false);
-try{new Function("print","jack","brain",document.getElementById("code").value)(v=>out.push(String(v)),B.self,B);
-document.getElementById("out").textContent=out.join("\n")+"\n✓ success";say("Code ran: "+out.join(", "))}
-catch(e){document.getElementById("out").textContent="ERROR "+e.message;say("Bug: "+e.message)}save()}
-function saveCode(){B.files["app.js"]=document.getElementById("code").value;say("Saved app.js to Jack files.")}
-function openFile(f){currentFile=f;win("📄 "+f,`<textarea id="ftext" rows="12">${(B.files[f]||"").replace(/</g,"&lt;")}</textarea>
-<button onclick="B.files[currentFile]=document.getElementById('ftext').value;save();say('Saved ${f}')">SAVE</button>`)}
-function createFile(){let f=document.getElementById("newfile").value.trim();if(f){B.files[f]="";openApp("
+const bg=document.getElementById("bg"),g=bg.getContext("2d");let W,H,t=0,dive=false,auto=false,parts=[];
+function size(){W=bg.width=innerWidth;H=bg.height=innerHeight;parts=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+0.5,v:Math.random()*0.7+0.2}))}
+addEventListener("resize",size);size();
+function drawBg(){t+=.016;let gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,dive?"#12003a":"#001a33");gr.addColorStop(.5,dive?"#330066":"#003355");gr.addColorStop(1,"#000814");
+g.fillStyle=gr;g.fillRect(0,0,W,H);
+for(let i=0;i<3;i++){g.beginPath();for(let x=0;x<=W;x+=18){let y=H*(.18+i*.13)+Math.sin(x*.008+t*(1+i)+i)*42;x?g.lineTo(x,y):g.moveTo(x,y)}
+g.strokeStyle=i==1?"rgba(255,0,204,.35)":"rgba(0,255,255,.4)";g.lineWidth=22;g.stroke()}
+parts.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=H;g.fillStyle="#cff";g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()});
+if(dive){g.strokeStyle="rgba(0,255,255,.35)";for(let i=0;i<15;i++){g.beginPath();g.moveTo(i*W/14,H*.62);g.lineTo(W/2+(i-7)*W*.16,H);g.stroke()}}
+requestAnimationFrame(drawBg)}drawBg();
+let B;try{B=JSON.parse(localStorage.jack16)}catch(e){}
+B=B||{concepts:{jack:"agent",pearo:"Perceive Evaluate Associate Resolve Output",gravity:"force pulling down"},
+files:{"readme.txt":"JackOS Spectacular. Real search, authentic web limits."},cache:{},energy:80,hunger:30,mood:80,aware:55,focus:"desktop",trace:[]};
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>localStorage.jack16=JSON.stringify(B),400);
+stats.innerHTML=`<span class="glow">PEARO</span> Aware ${B.aware}% Energy${B.energy} Hunger${B.hunger} Concepts ${Object.keys(B.concepts).length} Focus:${B.focus} Auto:${auto?"ON":"OFF"}`;
+thought.textContent="💭 "+B.focus+" | "+(B.trace[4]||"ready")}
+function say(s){bubble.textContent=s;save()}
+function learn(k,v){k=k.toLowerCase().trim().slice(0,50);if(k)B.concepts[k]=String(v).slice(0,500)}
+function pearo(input){let need=B.energy<25?"recharge":B.hunger>75?"eat":"learn";
+B.trace=[`P perceive: ${input}`,`E evaluate: need=${need}`,`A associate: ${Object.keys(B.concepts).filter(k=>input.toLowerCase().includes(k)).join(",")||"new"}`,
+`R resolve: thesis/antithesis → test on computer`,`O output: ${need}`];B.focus=need;save();return need}
+function desktop(){B.focus="desktop";pc.innerHTML=`<h2 class="glow">JackOS</h2>`+["browser|🌐|Browser","brain|🧠|PEARO","code|💻|Code","files|📁|Files","term|⌨️|Terminal"]
+.map(a=>{let[x,i,n]=a.split("|");return `<div class="icon" onclick="app('${x}')"><span>${i}</span>${n}</div>`}).join("");save()}
+function win(t,h){pc.innerHTML=`<div class="win"><button onclick="desktop()">←</button> <b>${t}</b>${h}</div>`}
+function app(a){B.focus=a;pearo("open "+a);
+if(a=="browser")win("🌐 Browser",`<input id="q" placeholder="Search anything"><button onclick="searchWeb()">SEARCH</button><div id="res">Real fast search.</div>`);
+if(a=="brain")win("🧠 PEARO Brain",`<pre>${B.trace.join("\n")}\n\nCONCEPTS\n${Object.entries(B.concepts).map(([k,v])=>k+" = "+v).join("\n")}</pre>`);
+if(a=="code")win("💻 Code",`<textarea id="code" rows="7">print("spectacular");print(Object.keys(brain.concepts))</textarea><button onclick="runCode()">RUN</button><pre id="out"></pre>`);
+if(a=="files")win("📁 Files",Object.keys(B.files).map(f=>`<p onclick="openFile('${f}')">📄 ${f}</p>`).join(""));
+if(a=="term")win("⌨️ Terminal",`<pre id="out">help, ls, concepts, search gravity</pre><input id="tin"><button onclick="term()">RUN</button>`);save()}
+async function searchWeb(query){let q=(query||document.getElementById("q").value).trim();if(!q)return;let res=document.getElementById("res");
+if(B.cache[q]){res.innerHTML=B.cache[q];say("Cached: "+q);return}res.textContent="Searching...";pearo("search "+q);
+try{let d=await(await fetch("https://en.wikipedia.org/w/api.php?action=opensearch&limit=5&format=json&origin=*&search="+encodeURIComponent(q))).json();
+let html=d[1].map((t,i)=>`<p><b onclick="readWiki('${t.replace(/'/g,"")}')">${t}</b><br>${d[2][i]||""}</p>`).join("")||"No results";
+res.innerHTML=html;B.cache[q]=html;if(d[1][0])readWiki(d[1][0])}catch(e){res.textContent="Web limit: "+e.message}save()}
+async function readWiki(title){try{let d=await(await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title))).json();
+learn(title,d.extract||"");let r=document.getElementById("res");if(r)r.innerHTML=`<h3>${d.title}</h3><p>${d.extract}</p>`;
+say(title+": "+(d.extract||"").slice(0,170))}catch(e){say("Read failed.")}}
+function term(){let v=tin.value.trim(),o=document.getElementById("out");
+if(v=="help")o.textContent="ls, concepts, search QUERY";else if(v=="ls")o.textContent=Object.keys(B.files).join("\n");
+else if(v=="concepts")o.textContent=Object.entries(B.concepts).map(([k,v])=>k+" = "+v).join("\n");
+else if(v.startsWith("search ")){app("browser");setTimeout(()=>{q.value=v.slice(7);searchWeb()},50)}else o.textContent="unknown"}
+function runCode(){let out=[];pearo("run code");try{new Function("print","brain",code.value)(v=>out.push(String(v)),B);
+document.getElementById("out").textContent=out.join("\n")+"\n✓";say("Code: "+out.join(", "))}catch(e){document.getElementById("out").textContent="ERROR "+e.message}}
+function openFile(f){win(f,`<textarea id="ft" rows="12">${B.files[f]}</textarea><button onclick="B.files['${f}']=ft.value;save();say('Saved')">SAVE</button>`)}
+function think(){if(!auto)return;let need=pearo("autonomy");
+if(need=="recharge"){B.energy=100;say("Auto recharge")}else if(need=="eat"){B.hunger=0;say("Auto eat")}
+else{let q=["black hole","consciousness","neuroscience","robotics","virtual reality"][Math.floor(Math.random()*5)];
+app("browser");setTimeout(()=>{qEl=document.getElementById("q");qEl.value=q;searchWeb(q)},60);say("Auto searching "+q)}save()}
+setInterval(think,15000);
+function toggleAuto(){auto=!auto;say(auto?"PEARO autonomy ON":"Auto OFF");if(auto)setTimeout(think,700)}
+function talk(){let raw=cmd.value.trim(),q=raw.toLowerCase();pearo(raw);
+let m=q.match(/remember (.+?) is (.+)/);if(m){learn(m[1],m[2]);return say("Stored "+m[1])}
+m=q.match(/what is (.+?)\??$/);if(m){if(B.concepts[m[1]])return say(m[1]+" is "+B.concepts[m[1]]);
+app("browser");setTimeout(()=>{document.getElementById("q").value=m[1];searchWeb(m[1])},60);return}
+if(q.startsWith("search ")){app("browser");setTimeout(()=>{document.getElementById("q").value=raw.slice(7);searchWeb()},60);return}
+if(q.includes("auto"))return toggleAuto();if(q.includes("dive")){dive=!dive;return say(dive?"FULL DIVE":"Dive off")}
+for(let a of["browser","brain","code","files","term"])if(q.includes(a))return app(a);
+say("Try search "+raw)}
+desktop();pearo("boot");say("Jack v16 spectacular online. Tap DIVE.");
+</script></body></html>
