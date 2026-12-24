@@ -18,6 +18,6 @@ app.get("/jack/talk", ...);
 app.get("/jack/walk", ...);
 app.get("/jack/joke", ...);
 app.get("/jack/process", ...);
-
+app.get("/jack/process",(req,res)=>{try{res.json({code:req.query.code,result:eval(req.query.code)})}catch(e){res.json({error:String(e)})}});
 app.listen(process.env.PORT || 3000, () => console.log("Jack deployed"));
 app.listen(process.env.PORT||3000,()=>console.log("Jack deployed"));
