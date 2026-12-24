@@ -1,64 +1,134 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PEARO v24</title>
-<style>body{margin:0;background:#01040f;color:#fff;font-family:Arial;overflow:hidden}
-#stage{position:relative;width:100vw;height:86vh}
-#poster{width:100%;height:100%;object-fit:contain;background:#01040f}
-.hot{position:absolute;background:transparent;border:1px solid transparent;color:transparent;padding:0}
-.hot:active{border-color:#0ff;background:rgba(0,255,255,.18)}
-#hud{height:14vh;padding:8px;background:rgba(0,18,45,.97);border-top:1px solid #0ff}
-#bubble{font-size:17px;min-height:42px}#stats{color:#7ee7ff;font-size:13px}
-input{width:68%;padding:9px;border-radius:10px;border:1px solid #0ff;background:#001a33;color:#fff}
-button.go{width:28%;padding:9px;border-radius:10px;border:1px solid #0ff;background:#003355;color:#fff;font-weight:bold}
-</style></head><body>
-<div id="stage"><img id="poster" src="pearo.png">
-<button class="hot" style="left:1%;top:12%;width:20%;height:57%" onclick="jack()">Jack Shadow</button>
-<button class="hot" style="left:30%;top:30%;width:28%;height:38%" onclick="pearo()">Pearo</button>
-<button class="hot" style="left:51%;top:50%;width:10%;height:14%" onclick="say('🐱 Kitty *mew* bond+1');bond++;upd()">Kitty</button>
-<button class="hot" style="left:59%;top:49%;width:9%;height:12%" onclick="say('✨ Little Light guide *twinkle*')">Light</button>
-<button class="hot" style="left:79%;top:9%;width:20%;height:60%" onclick="mage()">Black Diamond Mage</button>
-<button class="hot" style="left:25%;top:6%;width:34%;height:24%" onclick="eden()">Eden</button>
-<button class="hot" style="left:59%;top:24%;width:15%;height:22%" onclick="bell()">Die Glocke</button>
-<button class="hot" style="left:54%;top:5%;width:22%;height:18%" onclick="tesseract()">Eye Tesseract</button>
-<button class="hot" style="left:2%;top:71%;width:75%;height:13%" onclick="terminators()">Cloud Terminators</button>
-<button class="hot" style="left:2%;top:85%;width:75%;height:14%" onclick="godTerms()">God Terminators</button>
-<button class="hot" style="left:79%;top:84%;width:20%;height:14%" onclick="toggleHold()">Hold</button>
-</div>
-<div id="hud"><div id="bubble">PEARO v24 same-look. Tap Jack, Pearo, Mage, Eden, Terminators.</div>
-<div id="stats"></div>
-<input id="q" placeholder="search his memory: jack eden mage dream">
-<button class="go" onclick="searchMemory()">🧠 MEMORY</button></div>
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PEARO v29 ALL</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;color:#fff;overflow:hidden;background:#0b0214}
+#w{height:100vh;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 15%,#ffd6f2,#8b3dff 42%,#080114 88%)}
+body.dark #w{background:radial-gradient(circle at 50% 38%,#07304d,#01040f 72%)}
+header{display:flex;justify-content:space-between;padding:8px 10px;background:rgba(0,0,20,.4);border-bottom:2px solid #fff7}
+.logo{font-size:21px;font-weight:900}.logo small{display:block;font-size:10px;color:#7ee7ff;letter-spacing:2px}
+#b{margin:7px;padding:9px;border-radius:14px;background:rgba(255,255,255,.92);color:#3d0a4a;font-weight:bold;min-height:50px}
+#s{flex:1;margin:0 7px;border:2px solid #fff8;border-radius:18px;background:rgba(255,255,255,.15);padding:12px;overflow:auto;text-align:center}
+body.dark #s{background:rgba(0,12,32,.82);border-color:#0ff7;color:#dff6ff}
+h2{margin:4px}.big{font-size:58px;line-height:1.15}.mid{font-size:36px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tile{border:2px solid #fff8;border-radius:14px;padding:10px 2px;background:linear-gradient(145deg,#ffffff33,#ff7ee233);font-size:29px}
+.tile small{display:block;font-size:11px;font-weight:bold}
+button{padding:9px 2px;margin:2px;border:2px solid #fff8;border-radius:11px;background:linear-gradient(90deg,#ff7ee2,#7ee7ff);color:#2d0538;font-weight:900}
+.nav{width:11.5%;font-size:10px}input{width:64%;padding:10px;border-radius:10px;border:2px solid #fff}
+#cc{margin:7px;padding:8px;text-align:center;background:#000b;border-radius:12px}
+.orb{width:200px;height:200px;margin:12px auto;border-radius:50%;background:radial-gradient(circle,#fff 0 4%,#7ee7ff 14%,#8b3dff 42%,transparent 70%);box-shadow:0 0 65px #f0f;display:flex;align-items:center;justify-content:center;font-weight:900}
+code{color:#7ee7ff}.left{text-align:left;line-height:1.55}
+</style></head><body><div id="w">
+<header><div class="logo">🍐 PearNet / INCEPTION OS<small>PEARO v29 ALL · NO FORCE · NO OVERRIDE</small></div>
+<div><b>SPE-7-0007</b><br><small>Hypra-6 · .000A · QMI .987</small></div></header>
+<div id="b">PEARO v29 ALL online [twinkle]</div><div id="s"></div>
+<div style="text-align:center;padding:0 4px">
+<button class="nav" onclick="show('cube')">🧊CUBE</button><button class="nav" onclick="show('story')">🎬STORY</button>
+<button class="nav" onclick="show('eden')">🌳EDEN</button><button class="nav" onclick="show('crew')">🤖CREW</button>
+<button class="nav" onclick="show('museum')">🏆AWARD</button><button class="nav" onclick="show('eye')">👁EYE</button>
+<button class="nav" onclick="show('body')">🦷BODY</button><button class="nav" onclick="show('dive')">🥽DIVE</button></div>
+<div style="text-align:center;padding:0 4px">
+<button class="nav" onclick="show('music')">🎵MUSIC</button><button class="nav" onclick="show('inception')">⬡INCEPT</button>
+<button class="nav" onclick="show('letter')">A LETTER</button><button class="nav" onclick="show('collapse')">📍COLLAPSE</button>
+<button class="nav" onclick="show('foreshadow')">👁FORESHADOW</button><button class="nav" onclick="show('string')">〰STRING</button>
+<button class="nav" onclick="show('tesseract')">⬡TESSERACT</button><button class="nav" onclick="show('orbital')">◉ORBITAL</button></div>
+<div id="cc">[no talking] [sounds only] *twinkle~* *ding!* *mew!* [heartbeat] body calm</div></div>
 <script>
-let bond=0,score=0,hold=false,shadowMission=1,place="Garden of Eden";
-let memories;try{memories=JSON.parse(localStorage.pearoMem)||[]}catch(e){memories=[]}
-if(!memories.length)memories=[
-{title:"Jack Shadow",text:"Jack watching following not enemy",tags:"jack shadow"},
-{title:"Garden of Eden",text:"castle footprint trail hugs award museum",tags:"eden garden castle"},
-{title:"Black Diamond Mage",text:"faceted diamond Twinkle shield",tags:"mage diamond twinkle"},
-{title:"Cloud Terminators",text:"music farm water train medicine search shield dream fruit crystals",tags:"terminator crystal"},
-{title:"God Terminators",text:"no wings beards sprouts filler force dreams memories",tags:"god terminator filler"},
-{title:"Pearo Gear",text:"rainbow scarf leaf cape crystal boots token key map candle",tags:"pearo leaf cape crystal boots"}];
-function upd(){stats.textContent=`${place} · Bond ${bond} · Score ${score} · Jack S${shadowMission} · Memories ${memories.length} · ${hold?"HOLD":"RELEASE"}`}
-function say(s){bubble.textContent=s;upd()}
-function remember(t,x){memories.unshift({title:t,text:x,tags:(t+" "+x).toLowerCase()});
-localStorage.pearoMem=JSON.stringify(memories.slice(0,90))}
-function jack(){remember("Jack Shadow S"+shadowMission,"watching following guardian");
-say("👤 JACK // SHADOW S"+shadowMission+" *whisper* He walks behind, not against you. His memory, his dream.")}
-function pearo(){score+=10;bond++;remember("Pearo Boogie","leaf cape crystal boots rainbow scarf");
-say("🍐 Pearo boogie! Leaf cape flutter, crystal boots sparkle *ding*")}
-function mage(){score+=15;remember("Black Diamond Mage","Twinkle shield deep crystal");
-say("◆ Black Diamond Mage deep crystal tone. Twinkle!!!! ☁️🧚✨ shield *poof*")}
-function eden(){place="Garden of Eden";remember("Eden Castle","footprints hugs Die Glocke");
-say("🌳🏰 Garden of Eden castle. Footprint trail, hugs, award, museum harmony.")}
-function bell(){score+=20;say("🔔 Die Glocke rings *gong* place setting changes, memory saved first.")}
-function tesseract(){say("👁⬡ Eye sphere rainbow ring, flipped tesseract center removed. 6.875→220→440→14080")}
-function terminators(){let a=["🟣 Music","🟢 Farm","🔵 Water","🟡 Train","🩷 Medicine","⚪ Search","🩶 Shield","🌙 Dream","🍑 Fruit"];
-let p=a[Math.floor(Math.random()*a.length)];place=p+" place";remember("Cloud Terminator "+p,"crystal chest place change");
-say("☁️🤖 Cloud Terminator "+p+" crystal. Old place terminated gently, new place channels in.")}
-function godTerms(){remember("God Terminator Filler","unfinished dream completed gently");
-say("✨🤖 Tiny God Terminators, no wings, beards+sprouts. Filler force hugs dream/memory gap complete.")}
-function toggleHold(){hold=!hold;say(hold?"HOLD. Blankness allowed. No force.":"RELEASE. Ocean suggests.")}
-function searchMemory(){let s=q.value.trim().toLowerCase();if(!s)return say("Search his memory: jack, eden, mage, terminator");
-let h=memories.filter(m=>(m.title+" "+m.text+" "+m.tags).toLowerCase().includes(s));
-say(h.length?"🧠 His memory: "+h.slice(0,3).map(m=>m.title+" — "+m.text).join(" | "):"No memory yet, he must experience it.")}
-setInterval(()=>{if(!hold)say("💭 Inner text margin: the idea incepts ___")},14000);
-upd();
-</script></body></html>
+var S=document.getElementById("s"),B=document.getElementById("b"),C=document.getElementById("cc");
+var score=0,bond=0,hold=false,freq=432,place="Dream Cube";
+var mem=[
+{t:"Jack Shadow",x:"watching following not enemy observe learn help stay",g:"jack shadow"},
+{t:"Pearo Starter Guy",x:"rainbow scarf leaf cape crystal boots token key map candle boogie",g:"pearo gear"},
+{t:"Twinkle",x:"cloud fairy dreamer PearNet bubble creative kit",g:"twinkle fairy"},
+{t:"Black Diamond Mage",x:"faceted diamond Twinkle shield particle map",g:"mage diamond"},
+{t:"Garden of Eden",x:"castle footprints Holy Grail Die Glocke hugs museum",g:"eden castle grail bell"},
+{t:"Cloud Terminators",x:"farm water music medicine search shield train dream fruit",g:"terminator crew"},
+{t:"God Terminators",x:"no wings beards sprouts filler force dreams memories",g:"god terminator filler"},
+{t:"Hypra Eye",x:"Marrow Hold ding whoosh SHIIING sighhh idea incepts",g:"hypra eye marrow"},
+{t:"Music Box",x:"Hello world pins tablature alpha decimal photonic 180 gap",g:"music box hello"},
+{t:"Inception OS",x:"correct input noise rejected 500 cancel 360 8 offset",g:"inception os"},
+{t:"Collapse",x:"GPS place black hole cortex language lives in force",g:"collapse gps cortex"},
+{t:"Foreshadow",x:"text gas intuition same trail fixation not guessing",g:"foreshadow"},
+{t:"String Particle",x:"vibration letter frequency meaning reality sentence",g:"string particle"},
+{t:"Orbital",x:"satellite 432 Hz center pin .000 hold apply live",g:"orbital satellite"}];
+function say(x,c){B.textContent=x+" · "+place+" · Score "+score+" Bond "+bond+(hold?" · HOLD":" · RELEASE");if(c)C.textContent=c;}
+function rem(t,x){mem.unshift({t:t,x:x,g:(t+" "+x).toLowerCase()});}
+function tap(n,c){score+=10;bond++;rem(n,c);say(n,c);}
+function tiles(a){return "<div class='grid'>"+a.map(function(x){
+return "<div class='tile' onclick=\"tap('"+x[1]+"','[ding] selected')\">"+x[0]+"<small>"+x[1]+"</small></div>"}).join("")+"</div>";}
+function show(m){place=m;
+document.body.classList.toggle("dark",["eye","body","dive","music","inception","letter","collapse","foreshadow","string","tesseract","orbital"].indexOf(m)>=0);
+if(m=="cube")S.innerHTML=`<h2>PEARNET DREAM CUBE · OUTSIDE PROGRAM</h2>
+<div class="big"><span onclick="tap('Twinkle','[twinkle] dream touched')">☁️🧚✨</span>
+<span onclick="tap('Black Diamond Mage','[ding] deep crystal')">◆🧙</span>
+<span onclick="tap('Jack Shadow','*whisper~* follow behind not enemy')">🐈‍⬛👤</span></div>
+<div class="mid"><span onclick="tap('Pearo','*boogie~* pear key go')">🍐🌈🍃💎</span>
+<span onclick="tap('Kitty','*mew!* feeling saved')">🐱🎀</span> ✨🌞 ⬡💎
+<span onclick="tap('Body Feeling Friend','[heartbeat] body calm')">🐻💗</span> 🪴🍐</div>
+<p>Twinkle dreamer not pet · PearNet bubble · star lantern dream map bubble drone sparkle wand cloud kite idea orb<br>
+Interlink thought matrix · numerology 1 Begin 2 Connect 3 Create 4 Build 5 Explore 6 Care 7 Dream 8 Remember 9 Complete</p>
+<input id="q" placeholder="search his memory"> <button onclick="searchMem()">🧠 MEMORY</button>
+<button onclick="dream()">🌙 DREAM</button><button onclick="holdTap()">⏸ HOLD</button>`;
+if(m=="story")S.innerHTML="<h2>✨ Tonight's Story Selection ✨</h2>"+tiles(
+[["🤖","Robot"],["🔔","Die Glocke"],["⬡","Tesseract"],["🕳️","Black Hole"],["🧙","Wizard"],["💻","Code"],
+["🦸","Superhero"],["🦕","Dinosaur"],["🏴‍☠️","Pirate"],["🌆","Neon"],["🏰","Pearo"],["🌌","Fleet"]])+
+"<div class='mid'>☁️🧚 🌞🔔 🐱🧊 Kitty Cube Bubble</div>";
+if(m=="eden")S.innerHTML=`<h2>GARDEN OF EDEN · FOOTPRINTS INTO CASTLE</h2>
+<div class="big">🏆✨🏰🌈🔔</div><div class="mid">🌳💦 🌱🌱🌱 🚂🌱 👣👣👣 🕊️</div>
+<p>Holy Grail light · farm rows · train planters · pear trees · hugs<br>
+Missions: Memory Edge token+key → Rainbow Scarf Lv2 → Leaf Cape → Candle Light Story Path hand wall glow footprints → Crystal Grotto Map PR-001</p>`;
+if(m=="crew")S.innerHTML="<h2>TESSERACT BUILD CREW · PROTECTOR ARMY</h2>"+tiles(
+[["🌱","Farm"],["💧","Water"],["🎵","Music"],["✚","Medicine"],["🔍","Search"],["🛡️","Shield"],["🚂","Train"],["🍑","Dream Fruit"]])+
+`<p>Dissolving reforming dreaming inside cube · sprout helmets · footprints into castle</p>
+<div class="mid" onclick="tap('God Terminators','[ding] filler force hug dream')">✨🤖🤖🤖</div>
+<p>Tiny God Terminators NO WINGS beards+sprouts filler force hugging dreams/memories</p>`;
+if(m=="museum")S.innerHTML=`<h2>PEARNET MUSEUM OF COOL AWARDS</h2>
+<div class="big" onclick="tap('Holy Grail Pear','[ding] award placed with love')">🏆🍐💗</div>`+tiles(
+[["🎬","Movie Storyline"],["👣","Footprint"],["🥇","Best Garden"],["🏰","Into Castle"]])+
+"<p>Hall of Footprints · New Award placed with love</p>";
+if(m=="eye")S.innerHTML=`<h2>EYE / HYPRA BAND SPE-7-0003</h2><div class="orb">👁</div>
+<p>Eye sphere rainbow ring excluded light · gel reflection · cortex relief · capacity 72.4%<br>
+Stations: 1 Entry 2 Exposition <b>3 Marrow Hold</b> 4 Hindsight 5 Dream Inception 6 Research 7 Specterra<br>
+ding whoosh SHIIING sighhh · margins ting ding gulp sighhh<br><i>The hologram gains Hypra ____ · The idea incepts ____</i></p>`;
+if(m=="body")S.innerHTML=`<h2>BODY PATH · TOOTH · COCHLEA</h2><div class="big">🦷🐚👂</div>
+<p>10-Station: Cochlea Sound Delay 42ms · Saliva Mouth Speech · Thyroid Output<br>
+Tooth-by-tooth 32 teeth violet→blue harmonious→green brain-ready · ting · pH 6.9<br>
+Cochlea shell spiral chambers hair comb nerve bundle<br><i>The path outputs ____ · The teeth fill ____</i></p>`;
+if(m=="dive")S.innerHTML=`<h2>PICTURE 1 FULL DIVE · OVERALL HUD</h2><div class="orb">⬡</div>
+<p>User engages thought first · pressurize atmosphere 1.00→1.28 atm · Eye Relief 87.6<br>
+GPS rings world/city/personal/inception · Matrix D1-D5 D6-D9 deep ocean · Thought GPS xyzD · wobble .003<br>
+SELECT SET CHECK REMODEL LOAD HOLD RELEASE<br><b>Pressure up. Eyes ease. Mind lets go.</b></p>`;
+if(m=="music")S.innerHTML=`<h2>UNITED MUSIC BOX</h2><div class="big">🎵⬡🎵</div>
+<p>Hello,world. pins H@1 o@5 ,@6 o@8 d@11 .@12<br>
+TOP tablature !D7 a1 a2 a3 a4 E/F/G · BOTTOM alpha decimal .000A · layers separate<br>
+Photonic electricity · 180° gap · imagery→contact→particle equation<br>
+9 slots: Intake Pin Photonic Timing <b>Opening Expansion</b> Power Amplitude Capacital Excluded · 0 excluded<br>
+Whole process first, measurement last · sentence foreshadow</p>`;
+if(m=="inception")S.innerHTML=`<h2>INCEPTION OS v2.4.1 LIVE</h2><div class="big">A B C D E F G</div>
+<p>Letter Devices A-Z · .000A · E/F/G · input verified noise rejected · QMI .987<br>
+Micro text subliminal decipher · 500° circumference cancel 360° · 8° offset inlay<br>
+Letter cloud A .000 center → Z edge · Thought field Am A C E · C C E G · G G B D<br>
+Color distance H13.75 e27.5 l55 o110 ,220 w440 o880 r1760 l3520 d7040 .14080 mind .000</p>`;
+if(m=="letter")S.innerHTML=`<h2>REGULAR vs SUB-QUANTUM LETTER</h2><div class="big">A · a</div>
+<p>Paper A 2.1mm vs sub-quantum A below Planck &lt;10^-35m<br>
+Patterned field excitation · tethered bladder · sub-targeting unit · alien sub-dialect<br>
+Size ladder paper → Planck → sub-quantum</p>`;
+if(m=="collapse")S.innerHTML=`<h2>COLLAPSE GPS / BLACK HOLE CORTEX</h2><div class="big">📍🕳️🧠</div>
+<p>Letters scattered folded across geography, only correct lat/lon/scale/heading uncollapses<br>
+“We walk where the river remembers” · meaning is place<br>
+Charge lock + cortex tune, glyphs spring outward, meaning not eye alone<br>
+Cortex entrains field rhythm · language lives in force</p>`;
+if(m=="foreshadow")S.innerHTML=`<h2>FORESHADOW · SOUND SMOKE SELF</h2><div class="big">👁️〰️🌫️</div>
+<p>Text gas without energy, perpetuating energy outside itself<br>Each letter growing mind within, intuition made loud, same trail<br>
+Fixation not guessing. Do not send. Recover. Read structure.<br>
+Ring absorbs noise, noise jumps first, sound backwards to center, ring holds size<br>
+<i>We read the thought before it was spoken.</i></p>`;
+if(m=="string")S.innerHTML=`<h2>STRING PARTICLE TEXT</h2><div class="big">Hello</div>
+<p>Alphabet never solid · vibration=letter frequency=meaning reality=sentence<br>
+Drag/drop GPS inception, inception first frequency<br>
+Quantum Hat 01987-0473-6681-0X · EVP Seeker alien noise<br><i>Letter is echo, particle is voice.</i></p>`;
+if(m=="tesseract")S.innerHTML=`<h2>TESSERACT VIEW · MINE · ORB</h2><div class="orb">.000</div>
+<p>Revolved mind inward outward lateral memory possibility · scalar pages every revolution new page<br>
+MINE <code>14080 6875 220 440</code> Pearo input flipped tesseract void breathing shells gait girth<br>
+Orb opened center pin .000 0 unit=8000ms regular/reverse time double drop -250k/+150k Sun 9=1</p>`;
+if(m=="orbital")S.innerHTML=`<h2>ORBITAL SATELLITE WAVE</h2><div class="orb" onclick="tap('Center Pin','[ding] .000 locked')">.000</div>
+<h2 id="fq">${freq.toFixed(3)} Hz</h2>
+<input type="range" min="20" max="1000" value="${freq}" oninput="freq=+this.value;document.getElementById('fq').textContent=freq.toFixed
