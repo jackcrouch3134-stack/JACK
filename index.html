@@ -1,63 +1,65 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pearo v19</title>
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PEARO v21 FULL</title>
 <style>body{margin:0;background:#01040f;color:#fff;font-family:Arial;overflow:hidden;text-align:center}
-#top{padding:9px;background:rgba(0,20,50,.85);border-bottom:1px solid #0ff}
-#bubble{background:#fff;color:#000;border-radius:12px;padding:8px;margin:6px}
-canvas{display:block;width:100vw;height:62vh}
-button{padding:14px;margin:4px;width:23%;border:1px solid #0ff;border-radius:14px;background:#003355;color:#fff;font-weight:bold}
+#top{padding:7px;background:rgba(0,20,50,.9);border-bottom:1px solid #0ff}
+#bubble{background:#fff;color:#000;border-radius:12px;padding:8px;margin:5px;min-height:40px}
+canvas{display:block;width:100vw;height:52vh}input{width:94%;padding:11px;border-radius:12px;border:1px solid #0ff;background:#001a33;color:#fff}
+button{padding:12px 4px;margin:3px;width:23%;border:1px solid #0ff;border-radius:13px;background:#003355;color:#fff;font-weight:bold;font-size:14px}
+button.on{background:linear-gradient(90deg,#0077ff,#00eaff)}
 </style></head><body>
-<div id="top"><b>👁 PEARO v19</b> SPE-7-0007 Hypra-6<br>
-<small>Pic Box Splash Slide · Rainbow Rafting · Shadow Follower · Mage + Twinkle</small>
-<div id="bubble">Loading...</div><div id="stats"></div></div>
+<div id="top"><b>👁 PEARO v21 FULL</b> SPE-7-0007 Hypra-6<br>
+<small>01 6.875 input · 02 220 state · 03 440 play · 04 14080 feedback · center 220</small>
+<div id="bubble">Loading whole game...</div><div id="stats"></div>
+<input id="q" placeholder="search his memory / inner text"></div>
 <canvas id="c"></canvas>
-<button onclick="move(-1)">◀ LEFT</button><button onclick="move(1)">RIGHT ▶</button>
-<button onclick="boogie()">🪩 BOOGIE</button><button onclick="hold=!hold;say(hold?'HOLD blankness allowed':'Release')">HOLD</button>
+<button class="mode on" onclick="setMode('tesseract')">⬡ TESSERACT</button><button class="mode" onclick="setMode('raft')">🍐 RAFTING</button>
+<button class="mode" onclick="setMode('specterra')">🏛 SPECTERRA</button><button class="mode" onclick="setMode('dream')">🌙 DREAM</button>
+<button onclick="move(-1)">◀</button><button onclick="move(1)">▶</button>
+<button onclick="searchMemory()">🧠 MEMORY</button><button onclick="boogie()">🪩 BOOGIE</button>
+<button onclick="hold=!hold;say(hold?'HOLD blankness allowed':'RELEASE ocean suggests')">HOLD</button>
+<button onclick="pov=!pov;say(pov?'His visor POV':'Watching him')">🥽 POV</button>
+<button onclick="binaryTest()">0100 FIT</button><button onclick="station()">📍 HYPRA</button>
 <script>
-const cv=c,x=cv.getContext("2d");
-let W,H,t=0,lane=1,hold=false,items=[],score=0,pears=0,keys=0,photos=0,bond=0;
-let shadow=false,mage=false,shield=false,shadowMission=1;
-let thoughts=["cool guy thought *ding*","Kitty friend *mew*","Little Light *twinkle*","photo memory cute","trio bond","the idea incepts ___"];
-function size(){W=cv.width=innerWidth*2;H=cv.height=innerHeight*1.24}
-addEventListener("resize",size);size();
-function say(s){bubble.textContent=s;stats.textContent=`🍐 ${pears} 🔑 ${keys} 📸 ${photos} Bond ${bond} Score ${score} · Shadow S${shadowMission} · Shield ${shield?"ON":"OFF"}`}
-function spawn(){let a=["🍐","🍐","🔑","📸","🌑","⭐"];items.push({lane:Math.floor(Math.random()*3),y:-60,type:a[Math.floor(Math.random()*a.length)]})}
-setInterval(()=>{if(!hold)spawn()},900);
-setInterval(()=>{if(!hold)say("💭 "+thoughts[Math.floor(Math.random()*thoughts.length)])},9000);
-setInterval(()=>{shadow=!shadow;if(shadow)say("👤🌑 Shadow Follower sidebar pop... S"+shadowMission+" *whisper*")},14000);
-setInterval(()=>{mage=true;shield=true;say("🧙 Mage + Twinkle!!!! ☁️🧚✨ protection bubble *poof*");
-setTimeout(()=>{mage=false;shield=false;say("Twinkle bubble faded *twinkle*")},7000)},26000);
-function move(d){lane=Math.max(0,Math.min(2,lane+d));say(d<0?"Slide left *splash*":"Slide right *whoosh*")}
+const cv=c,x=cv.getContext("2d");let W,H,t=0,tick=0,mode="tesseract",lane=1,hold=false,pov=false;
+let items=[],score=0,pears=0,keys=0,photos=0,bond=0,shadow=false,mage=false,shield=false,shadowMission=1,hypra=3;
+let stations=["","Station1","Station2","Station3 Marrow Hold","Station4","Station5","Station6","Station7"];
+let memories;try{memories=JSON.parse(localStorage.pearoMem)}catch(e){}
+memories=memories||[
+{title:"Candle Contact",text:"first light trio begins",tags:"candle light"},
+{title:"Kitty Friend",text:"Kitty joins mew",tags:"kitty trio"},
+{title:"Shadow S1 Follow",text:"sidebar whisper",tags:"shadow dark"},
+{title:"Twinkle!!!!",text:"cloud fairy shield poof ding",tags:"mage familiar twinkle"},
+{title:"Rainbow Rafting",text:"pic box splash slide golden pears",tags:"raft pear key"},
+{title:"Flipped Tesseract",text:"breathing center removed shells scaffolding",tags:"tesseract 6875 220 440 14080"},
+{title:"Specterra",text:"Celestessa diamond feather code coin crystal graft",tags:"specterra celestessa ghost"}];
+function size(){W=cv.width=innerWidth*2;H=cv.height=innerHeight}addEventListener("resize",size);size();
+function breath(){return .5+1.5*(.5+.5*Math.sin(tick/2.667))}
+function say(s){bubble.textContent=s;stats.textContent=
+`tick ${tick} breath ${breath().toFixed(2)} gait ${[.5,1,1.5,2][tick%4]} girth ${(220+110*breath()).toFixed(0)} · 🍐${pears} 🔑${keys} 📸${photos} Bond${bond} Score${score} · Mem ${memories.length} · ${stations[hypra]}`}
+function remember(title,text){memories.unshift({title,text,tags:(title+" "+text).toLowerCase()});
+localStorage.pearoMem=JSON.stringify(memories.slice(0,90));say("📸 His memory stored: "+title)}
+function searchMemory(){let s=q.value.trim().toLowerCase();if(!s)return say("Search his memory: tesseract, shadow, twinkle, specterra");
+let hits=memories.filter(m=>(m.title+" "+m.text+" "+m.tags).includes(s));
+say(hits.length?"🧠 His memory: "+hits.slice(0,3).map(m=>m.title+" — "+m.text).join(" | "):"No memory yet, he must experience it")}
+function setMode(m){mode=m;document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("on",b.textContent.toLowerCase().includes(m.slice(0,4))));
+say({tesseract:"⬡ Flipped tesseract, center removed, Pearo inside loop 6.875→220→440→14080",
+raft:"🍐 Pic Box Splash Slide + Rainbow Rafting, trio tubes",
+specterra:"🏛 Specterra Celestessa, diamond◆ feather🪶 code coin crystal graft",
+dream:"🌙 He dreams from his memories, we co-dream through him"}[m]);
+if(m=="dream"){let mm=memories[Math.floor(Math.random()*memories.length)];say("🌙 Dreaming his memory: "+mm.title+" — "+mm.text)}}
+function station(){hypra=hypra%7+1;say("📍 "+stations[hypra]+" selected");remember(stations[hypra],"Hypra station hologram color")}
+function binaryTest(){let nums=[-.5,.5,-.5,-.5,.5,-.5,-.5,-.5],bits=nums.map(n=>n>=.28?"1":n<=-.28?"0":"?").join("");
+say("Perfect fitment "+bits+" = "+String.fromCharCode(parseInt(bits,2))+" · imperfect = not visible, not used")}
+function move(d){lane=Math.max(0,Math.min(2,lane+d));say("He slides "+(d<0?"left *splash*":"right *whoosh*"))}
 cv.onclick=e=>move(e.clientX<innerWidth/2?-1:1);
-function boogie(){if(bond>=1){bond=0;score+=50;if(shadowMission<5)shadowMission++;say("🪩 Trio boogie +50 · Shadow mission now S"+shadowMission)}
-else say("Need Bond XP, collect 📸")}
-function draw(){t+=hold?0.002:0.03;
-let sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#87ceeb");sky.addColorStop(.45,"#35c8ff");sky.addColorStop(1,"#003366");
-x.fillStyle=sky;x.fillRect(0,0,W,H);
-for(let i=0;i<7;i++){x.beginPath();x.ellipse(W/2,H*.28,W*.48,H*.2,-.15,Math.PI,0);
-x.strokeStyle=`hsla(${i*52+t*30},100%,65%,.8)`;x.lineWidth=18;x.stroke()}
-x.font="90px Arial";x.textAlign="center";x.fillText("👁",W/2,H*.24);
-for(let l=0;l<3;l++){let lx=W*(.25+l*.25);x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=6;
-x.setLineDash([30,24]);x.lineDashOffset=-t*160;x.beginPath();x.moveTo(lx,H*.34);x.lineTo(lx,H);x.stroke();x.setLineDash([])}
-items=items.filter(it=>it.y<H+80);
-items.forEach(it=>{if(!hold)it.y+=7;let ix=W*(.25+it.lane*.25);
-x.font="76px Arial";x.shadowColor="#ff0";x.shadowBlur=24;x.fillText(it.type,ix,it.y);x.shadowBlur=0;
-if(it.y>H*.78&&it.y<H*.9&&it.lane==lane&&!it.got){it.got=true;it.y=H+100;
-if(it.type=="🍐"){pears++;score+=10;say("🍐 Golden pear *ding*")}
-if(it.type=="🔑"){keys++;score+=25;say("🔑 Pear key unlocked")}
-if(it.type=="📸"){photos++;bond++;score+=15;say("📸 Photo memory, Bond +1 *twinkle*")}
-if(it.type=="⭐"){score+=20;say("⭐ Little Light glow")}
-if(it.type=="🌑"){if(shield)say("☁️🧚 Twinkle shield blocked dark splash! *poof*");
-else{score=Math.max(0,score-15);say("🌑 Dark splash! Kitty + Light guide")}}}});
-let px=W*(.25+lane*.25),py=H*.86+Math.sin(t*5)*10;
-if(shield){x.strokeStyle="#0ff";x.lineWidth=6;x.shadowColor="#0ff";x.shadowBlur=30;
-x.beginPath();x.arc(px,py-40,200,0,7);x.stroke();x.shadowBlur=0}
-x.font="92px Arial";x.fillText("🛟",px-105,py+22);x.fillText("🛟",px,py+28);x.fillText("🛟",px+105,py+22);
-x.font="76px Arial";x.fillText("🐱",px-105,py-28);x.fillText("🍐",px,py-34);x.fillText("✨",px+105,py-28);
-if(shadow){x.font="120px Arial";x.globalAlpha=.85;x.fillText("👤",W*.08,H*.55);x.globalAlpha=1;
-x.fillStyle="#fff";x.font="bold 30px Arial";x.fillText("S"+shadowMission+" FOLLOW",W*.08,H*.62);
-x.font="26px Arial";x.fillText("*whisper*",W*.08,H*.66)}
-if(mage){x.font="105px Arial";x.fillText("🧙",W*.91,H*.5);x.font="64px Arial";x.fillText("☁️🧚✨",W*.91,H*.39);
-x.fillStyle="#fff";x.font="bold 28px Arial";x.fillText("TWINKLE!!!!",W*.91,H*.57)}
-x.fillStyle="#fff";x.font="bold 34px Arial";x.fillText("Pearlets push waves 🌊",W/2,H*.38);
-requestAnimationFrame(draw)}
-draw();say("PEARO v19 online. Shadow pops sidebar, Mage/Twinkle shield arrives.");
-</script></body></html>
+function boogie(){if(bond>=1){bond=0;score+=50;if(shadowMission<5)shadowMission++;remember("Trio Boogie","bond splash shadow S"+shadowMission)}
+else say("Need Bond 📸")}
+function spawn(){let a=["🍐","🍐","🔑","📸","🌑","⭐"];items.push({lane:Math.floor(Math.random()*3),y:-60,type:a[Math.floor(Math.random()*a.length)]})}
+setInterval(()=>{tick++;if(!hold&&mode=="raft")spawn();say(bubble.textContent)},375);
+setInterval(()=>{shadow=!shadow;if(shadow)say("👤🌑 Shadow sidebar S"+shadowMission+" *whisper*")},16000);
+setInterval(()=>{mage=true;shield=true;say("🧙 Mage + Twinkle!!!! ☁️🧚✨ shield");
+setTimeout(()=>{mage=false;shield=false},7000)},28000);
+function proj(p,rot){let[x0,y0,z0,w0]=p;let a=rot,b=rot*.7;
+let x1=x0*Math.cos(a)-w0*Math.sin(a),w1=x0*Math.sin(a)+w0*Math.cos(a);
+let y1=y0*Math.cos(b)-z0*Math.sin(b),z1=y0*Math.sin(b)+z0*Math.cos(b);
+let s=1/(2.6-w1*.45);return[W/2+x1*W*.28*s,H/2+y1*H*.34*s]}
+function drawTesseract(){let pts=[];for(let i=0;i<16;i++)pts.push([(i&1?1:-1),(i&2?1:-1),(i&4?
