@@ -1,32 +1,60 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jack v7</title>
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jack v13 PEARO</title>
 <style>body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden}#c{position:fixed;inset:0;touch-action:none}
-#ui{position:fixed;left:8px;right:8px;bottom:8px;background:rgba(0,30,45,.9);padding:10px;border:1px solid cyan;border-radius:14px}
-#bubble{background:#fff;color:#000;padding:9px;border-radius:10px;margin-bottom:6px}input,button{padding:11px;margin:3px 0;border:1px solid cyan;background:#003344;color:#fff}
-input{width:96%}button{width:32%}</style></head><body><canvas id="c"></canvas>
-<div id="ui"><div id="bubble">Loading Jack v7...</div><input id="cmd" placeholder="joke, walk, dance, phase">
-<button onclick="talk()">TALK</button><button onclick="walk()">WALK</button><button onclick="joke()">JOKE</button>
-<button onclick="dance()">DANCE</button><button onclick="phase()">PHASE</button><button onclick="resetCam()">CAMERA</button></div>
-<script>window.onerror=e=>{document.getElementById("bubble").textContent="ERROR: "+e}</script>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from "three";import{OrbitControls}from"three/addons/controls/OrbitControls.js";
-const bubble=document.getElementById("bubble"),cmd=document.getElementById("cmd");
-function say(s){bubble.textContent=s;try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s))}catch(e){}}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
-const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);cam.position.set(0,3.2,10);
-const ren=new THREE.WebGLRenderer({canvas:document.getElementById("c"),antialias:true});
-ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);
-const ctl=new OrbitControls(cam,ren.domElement);ctl.target.set(0,1.6,0);ctl.enablePan=false;
-window.resetCam=()=>{cam.position.set(0,3.2,10);ctl.target.set(0,1.6,0);say("Camera reset.")};
-scene.add(new THREE.AmbientLight(0xffffff,1));
-let sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(4,8,5);scene.add(sun);
-function box(w,h,d,col,x,y,z,parent){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col}));m.position.set(x,y,z);(parent||scene).add(m);return m}
-box(13,.2,13,0x8b5a2b,0,-.1,0);box(13,7,.2,0x2e7d9b,0,3.5,-5.5);box(.2,7,13,0x256d86,-6.5,3.5,0);box(.2,7,13,0x256d86,6.5,3.5,0);
-box(5,.06,4,0xcc2244,0,.03,.5);box(2.6,2.6,.15,0xbfefff,-3.4,3.8,-5.35);box(2,3.4,.18,0x00aaaa,3.8,1.7,-5.35);
-const jack=new THREE.Group();scene.add(jack);
-function part(geo,col,x,y,z){let m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,transparent:true}));m.position.set(x,y,z);jack.add(m);return m}
-part(new THREE.SphereGeometry(.48,24,24),0xffcc99,0,2.85,0);
-part(new THREE.SphereGeometry(.5,24,12,0,6.3,0,1.57),0x332211,0,2.98,0);
-part(new THREE.SphereGeometry(.06,10,10),0x000000,-.17,2.95,.44);part(new THREE.SphereGeometry(.06,10,10),0x000000,.17,2.95,.44);
-part(new THREE.CapsuleGeometry(.48,.85,6,12),0x0066ff,0,1.8,0);
-let armL=part(new THREE.CapsuleGeometry(.14,.75,4,8),0x0066ff,-.68,1.9,0),armR=part(new THREE.CapsuleGeometry(.14,.75,4,8),0
+#ui{position:fixed;left:6px;right:6px;bottom:6px;background:rgba(0,20,35,.95);padding:8px;border:1px solid cyan;border-radius:14px}
+#bubble{background:#fff;color:#000;padding:8px;border-radius:10px}#brain{display:none;background:#080018;color:#bffcff;font-family:monospace;padding:8px;height:132px;overflow:auto;white-space:pre-wrap;font-size:13px}
+input,button,textarea{padding:10px;margin:2px 0;border:1px solid cyan;background:#003344;color:#fff}input,textarea{width:97%}button{width:24%;font-size:13px}</style></head>
+<body><canvas id="c"></canvas><div id="ui"><div id="bubble">Jack PEARO loading...</div><div id="stats"></div><div id="brain"></div>
+<textarea id="code" rows="2">print("pearo online")</textarea>
+<input id="cmd" placeholder="pearo, remember pearo is brain loop, what is pearo, dive">
+<button onclick="talk()">TALK</button><button onclick="pearo('manual test',true)">🧠 PEARO</button><button onclick="toggleBrain()">GRAPH</button><button onclick="toggleDive()">🥽 DIVE</button>
+<button onclick="toggleAuto()">🤖 AUTO</button><button onclick="runCode()">💻 CODE</button><button onclick="listen()">🎤 LISTEN</button><button onclick="act('dance')">DANCE</button></div>
+<script>
+const cv=c,x=cv.getContext("2d");let W,H,t=0,look=0,drag=null,mode="idle",auto=false,dive=false,showBrain=true,stage="";
+let B=JSON.parse(localStorage.jackPearo||"null")||{concepts:{
+jack:{is:"agent",links:["pearo","awareness","body"],s:10},pearo:{is:"Perceive Evaluate Associate Resolve Output loop",links:["awareness","thought","memory"],s:10},
+awareness:{is:"self-model",links:["jack","pearo"],s:8},memory:{is:"concept graph",links:["pearo","learning"],s:8},
+body:{is:"full-dive avatar",links:["jack","perception"],s:7},perception:{is:"sensing input",links:["pearo"],s:7},
+emotion:{is:"mood energy hunger signals",links:["pearo"],s:7},thought:{is:"dialectic resolution",links:["pearo"],s:8},
+gravity:{is:"force pulling down",links:["balance"],s:5},balance:{is:"staying upright",links:["gravity","jack"],s:7}},
+self:{mood:80,energy:80,hunger:30,awareness:45,focus:"booting",goal:"learn, survive, be happy",falls:0,xp:0,level:1},
+thesis:"Input is data.",antithesis:"Data alone is not meaning.",synthesis:"PEARO turns data into action and memory.",trace:[],log:[]};
+function save(){localStorage.jackPearo=JSON.stringify(B);stats.textContent=`PEARO ${stage} | Awareness ${B.self.awareness}% Mood${B.self.mood} Energy${B.self.energy} Hunger${B.self.hunger} Concepts ${Object.keys(B.concepts).length} Focus:${B.self.focus}`;renderBrain()}
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener("resize",size);size();
+cv.onpointerdown=e=>drag=e.clientX;cv.onpointermove=e=>{if(drag!==null){look=Math.max(-90,Math.min(90,look+(e.clientX-drag)*.4));drag=e.clientX}};cv.onpointerup=()=>drag=null;
+function say(s){bubble.textContent=s;save();try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s))}catch(e){}}
+function learn(name,is,link){name=(name||"").toLowerCase().trim();if(!name||name.length>40)return;
+if(!B.concepts[name])B.concepts[name]={is:is||"unknown",links:[],s:1};if(is)B.concepts[name].is=is;B.concepts[name].s++;
+if(link&&!B.concepts[name].links.includes(link))B.concepts[name].links.push(link);B.self.xp+=3}
+function recall(name){let n=B.concepts[name.toLowerCase().trim()];
+return n?name+" is "+n.is+". Links: "+n.links.join(", ")+". Strength "+n.s+".":"Unknown concept "+name+". Teach: remember "+name+" is ..."}
+function associate(text){let words=text.toLowerCase().replace(/[^a-z ]/g,"").split(/\s+/),hits=words.filter(w=>B.concepts[w]);
+hits.forEach(w=>{B.concepts[w].s++;learn(w,null,"pearo")});return hits}
+function pearo(input,speak){
+stage="P";let perceived=input||"world state";
+stage="E";let need=B.self.energy<25?"recharge":B.self.hunger>75?"eat":B.self.mood<45?"play":"learn";
+stage="A";let hits=associate(perceived);if(!hits.length)learn(perceived.split(" ")[0],"new input concept","pearo");
+stage="R";let pairs=[["Act now.","Acting costs energy.","Act small, measure, update."],
+["World is simulation.","Experience still guides action.","Trust perception, remember substrate."],
+["New concept may be wrong.","Ignoring it prevents learning.","Store tentative, test later."],
+["Autonomy chooses.","Goals constrain choice.","Choose by need: "+need+"."]];
+let p=pairs[Math.floor(Math.random()*pairs.length)];[B.thesis,B.antithesis,B.synthesis]=p;
+stage="O";B.self.focus=need;B.self.awareness=Math.min(100,B.self.awareness+1);
+let action=need=="recharge"?"recharge":need=="eat"?"eat":need=="play"?"dance":"think";
+B.trace=[`P perceive: ${perceived}`,`E evaluate: mood${B.self.mood} energy${B.self.energy} hunger${B.self.hunger} need=${need}`,
+`A associate: ${hits.join(", ")||"new concept stored"}`,`R resolve: ${B.synthesis}`,`O output: ${action}`];
+B.log.unshift(B.trace.join(" | "));B.log=B.log.slice(0,20);save();
+if(speak)say("PEARO complete. Need "+need+". Associated "+(hits.join(", ")||"new concept")+". Synthesis: "+B.synthesis+" Output "+action+".");
+return action}
+function renderBrain(){brain.style.display=showBrain?"block":"none";if(!showBrain)return;
+let top=Object.entries(B.concepts).sort((a,b)=>b[1].s-a[1].s).slice(0,8).map(([k,v])=>k+"("+v.s+")→"+v.links.join(",")).join("\n");
+brain.textContent=`PEARO TRACE\n${B.trace.join("\n")||"not run yet"}\nTHESIS ${B.thesis}\nANTITHESIS ${B.antithesis}\nSYNTHESIS ${B.synthesis}\nCONCEPTS\n${top}`}
+function toggleBrain(){showBrain=!showBrain;save()}
+function poly(p,col){x.fillStyle=col;x.beginPath();x.moveTo(p[0][0],p[0][1]);p.slice(1).forEach(q=>x.lineTo(q[0],q[1]));x.closePath();x.fill()}
+function rect(a,b,w,h,col,r=0){x.fillStyle=col;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function circ(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function ell(a,b,rx,ry,col){x.fillStyle=col;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()}
+function limb(a,b,c2,d,w,col){x.strokeStyle=col;x.lineWidth=w;x.lineCap="round";x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke()}
+function draw(){t+=.05;let cx=W/2+look,hor=H*.54;
+rect(0,0,W,H,dive?"#020018":"#87ceeb");poly([[0,0],[cx-W*.34,hor*.3],[cx-W*.34,hor],[0,H]],dive?"#12003a":"#256d86");
+poly([[W,0],[cx+W*.34,hor*.3],[cx+W*.34,hor],[W,H]],dive?"#1a0050":"#1d5b72");rect(cx-W*.34,hor*.3,W*.68,hor*.7,dive?"#0a1140":"#2e7d9b");
+poly([[0,H],[cx-W*.34,hor],[cx+W*.34,hor],[W,H
