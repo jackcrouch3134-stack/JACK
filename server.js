@@ -13,5 +13,11 @@ app.post("/jack/process",(req,res)=>{
   try{res.json({pass:true,output:new Function(req.body.code)()});}
   catch(e){res.json({pass:false,error:e.message});}
 });
+app.get("/jack", ...);
+app.get("/jack/talk", ...);
+app.get("/jack/walk", ...);
+app.get("/jack/joke", ...);
+app.get("/jack/process", ...);
 
+app.listen(process.env.PORT || 3000, () => console.log("Jack deployed"));
 app.listen(process.env.PORT||3000,()=>console.log("Jack deployed"));
