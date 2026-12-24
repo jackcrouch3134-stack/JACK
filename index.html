@@ -1,41 +1,47 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jack v5 3D</title>
-<style>body{margin:0;background:#000;color:#bffcff;font-family:Arial}#c{height:58vh;display:block;touch-action:none}
-#ui{padding:12px}button,input{width:100%;padding:12px;margin:4px 0;background:#003344;color:#fff;border:1px solid cyan}
-#bubble{background:#fff;color:#000;padding:10px;border-radius:12px}</style></head><body>
-<canvas id="c"></canvas><div id="ui"><div id="bubble">Jack 3D live.</div>
-<input id="cmd" placeholder="joke, walk, dance, phase, 2+2">
-<button onclick="talk()">TALK</button><button onclick="walk()">WALK 3D</button>
-<button onclick="joke()">JOKE</button><button onclick="dance()">DANCE</button><button onclick="phase()">PHASE</button></div>
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jack v6</title>
+<style>body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden}#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;left:8px;right:8px;bottom:8px;background:rgba(0,30,45,.88);padding:10px;border:1px solid cyan;border-radius:14px}
+#bubble{background:#fff;color:#000;padding:9px;border-radius:10px;margin-bottom:6px}input,button{padding:11px;margin:3px 0;border:1px solid cyan;background:#003344;color:#fff}
+input{width:96%}button{width:32%}</style></head><body><canvas id="c"></canvas>
+<div id="ui"><div id="bubble">Jack v6 immersive live. Drag room to look.</div>
+<input id="cmd" placeholder="joke, walk, dance, phase, hello">
+<button onclick="talk()">TALK</button><button onclick="walk()">WALK</button><button onclick="joke()">JOKE</button>
+<button onclick="dance()">DANCE</button><button onclick="phase()">PHASE</button><button onclick="resetCam()">CAMERA</button></div>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";import{OrbitControls}from"three/addons/controls/OrbitControls.js";
-const S="https://jack-i66c.onrender.com",canvas=document.getElementById("c");
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x001822);scene.fog=new THREE.Fog(0x001822,8,22);
-const cam=new THREE.PerspectiveCamera(60,innerWidth/(innerHeight*.58),.1,100);cam.position.set(0,3,8);
-const ren=new THREE.WebGLRenderer({canvas,antialias:true});ren.setSize(innerWidth,innerHeight*.58);
-const ctl=new OrbitControls(cam,canvas);ctl.target.set(0,1.5,0);
-scene.add(new THREE.AmbientLight(0xffffff,.7));
-let light=new THREE.PointLight(0x00ffff,40);light.position.set(0,5,3);scene.add(light);
-function box(w,h,d,c,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));m.position.set(x,y,z);scene.add(m);return m}
-box(12,.2,12,0x332200,0,-.1,0);box(12,6,.2,0x004455,0,3,-5);box(.2,6,12,0x003344,-6,3,0);box(.2,6,12,0x003344,6,3,0);
-box(2,3,.2,0x00aaaa,-3,1.5,-4.8);box(1.5,1.5,.2,0xffcc00,3.5,2.5,-4.8);
+const S="https://jack-i66c.onrender.com",canvas=c,scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+const ren=new THREE.WebGLRenderer({canvas,antialias:true});ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;
+const ctl=new OrbitControls(cam,canvas);ctl.target.set(0,1.6,0);ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=13;ctl.maxPolarAngle=1.55;
+window.resetCam=()=>{cam.position.set(0,3.2,10);ctl.target.set(0,1.6,0);say("Camera reset. Jack centered.")};resetCam();
+scene.add(new THREE.AmbientLight(0xffffff,.75));let sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(4,8,5);sun.castShadow=true;scene.add(sun);
+function box(w,h,d,col,x,y,z,parent=scene){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+box(13,.2,13,0x8b5a2b,0,-.1,0);box(13,7,.2,0x2e7d9b,0,3.5,-5.5);box(.2,7,13,0x256d86,-6.5,3.5,0);box(.2,7,13,0x256d86,6.5,3.5,0);
+box(5,.06,4,0xcc2244,0,.03,.5);box(2.6,2.6,.15,0xbfefff,-3.4,3.8,-5.35);box(2.8,.18,.2,0xffffff,-3.4,5.15,-5.3);box(.18,2.6,.2,0xffffff,-3.4,3.8,-5.3);
+box(2,3.4,.18,0x00aaaa,3.8,1.7,-5.35);box(3,.25,1.2,0x663300,-3.8,.7,1.5);box(3,.9,.25,0x884400,-3.8,1.2,2.05);
+box(1.6,1,1,0x334455,4,.5,1.8);box(1.4,.08,.9,0x00ffff,4,1.05,1.8);
 const jack=new THREE.Group();scene.add(jack);
-function part(geo,c,x,y,z){let m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,transparent:true}));m.position.set(x,y,z);jack.add(m);return m}
-let head=part(new THREE.SphereGeometry(.45,32,32),0xffcc99,0,2.7,0);
-let body=part(new THREE.CapsuleGeometry(.45,.8,8,16),0x0066ff,0,1.7,0);
-let armL=part(new THREE.CapsuleGeometry(.13,.7,4,8),0x0066ff,-.65,1.8,0),armR=part(new THREE.CapsuleGeometry(.13,.7,4,8),0x0066ff,.65,1.8,0);
-let legL=part(new THREE.CapsuleGeometry(.16,.7,4,8),0x111111,-.25,.65,0),legR=part(new THREE.CapsuleGeometry(.16,.7,4,8),0x111111,.25,.65,0);
+function part(geo,col,x,y,z){let m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,transparent:true}));m.position.set(x,y,z);m.castShadow=true;jack.add(m);return m}
+part(new THREE.SphereGeometry(.48,32,32),0xffcc99,0,2.85,0);
+let hair=part(new THREE.SphereGeometry(.5,32,16,0,Math.PI*2,0,Math.PI/2),0x332211,0,2.95,0);
+part(new THREE.SphereGeometry(.055,12,12),0x000000,-.17,2.95,.44);part(new THREE.SphereGeometry(.055,12,12),0x000000,.17,2.95,.44);
+part(new THREE.TorusGeometry(.16,.025,8,20,Math.PI),0x000000,0,2.72,.45).rotation.z=Math.PI;
+part(new THREE.CapsuleGeometry(.48,.85,8,16),0x0066ff,0,1.8,0);box(.7,.18,.1,0xffcc00,0,1.95,.48,jack);
+let armL=part(new THREE.CapsuleGeometry(.14,.75,4,8),0x0066ff,-.68,1.9,0),armR=part(new THREE.CapsuleGeometry(.14,.75,4,8),0x0066ff,.68,1.9,0);
+let legL=part(new THREE.CapsuleGeometry(.17,.75,4,8),0x182838,-.26,.68,0),legR=part(new THREE.CapsuleGeometry(.17,.75,4,8),0x182838,.26,.68,0);
+box(.34,.16,.55,0xffffff,-.26,.08,.12,jack);box(.34,.16,.55,0xffffff,.26,.08,.12,jack);
 let mode="idle",t=0,steps=0;
 function say(s){bubble.textContent=s;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s))}
-window.walk=()=>{mode="walk";steps+=4;say(`Walking 3D. Steps ${steps}, falls 0.`);setTimeout(()=>mode="idle",3000)};
-window.dance=()=>{mode="dance";say("Dance immersion maximum happy.");setTimeout(()=>mode="idle",3500)};
-window.phase=()=>{jack.traverse(o=>{if(o.material)o.material.opacity=.25});say("Phasing through reality.");setTimeout(()=>jack.traverse(o=>{if(o.material)o.material.opacity=1}),1200)};
-window.joke=()=>say(["I phased through the wall. It respects my boundaries.","Gravity tried me. Balance said no.","My shadow asked for a raise."][Math.floor(Math.random()*3)]);
+window.walk=()=>{mode="walk";steps+=4;say(`Walking. Steps ${steps}, falls 0, balance locked.`);setTimeout(()=>mode="idle",3500)};
+window.dance=()=>{mode="dance";say("Dance mode. Maximum happy.");setTimeout(()=>mode="idle",4000)};
+window.phase=()=>{jack.traverse(o=>{if(o.material)o.material.opacity=.22});say("Phasing. Wall respects Jack.");setTimeout(()=>jack.traverse(o=>{if(o.material)o.material.opacity=1}),1400)};
+window.joke=()=>say(["I phased through the wall. It respects my boundaries.","Gravity tried me. Balance said no.","My shadow asked for a raise. I gave it a light."][Math.floor(Math.random()*3)]);
 window.talk=async()=>{let q=cmd.value.toLowerCase();if(q.includes("joke"))return joke();if(q.includes("walk"))return walk();if(q.includes("dance"))return dance();if(q.includes("phase"))return phase();
-try{let d=await(await fetch(S+"/jack/talk?msg="+encodeURIComponent(cmd.value))).json();say(d.reply)}catch(e){say("Jack heard you. 3D brain local online.")}};
-function animate(){requestAnimationFrame(animate);t+=.05;
-if(mode=="walk"){jack.position.z=Math.sin(t*.7)*2.5;jack.rotation.y=Math.cos(t*.7)>0?0:Math.PI;armL.rotation.x=Math.sin(t*3);armR.rotation.x=-Math.sin(t*3);legL.rotation.x=-Math.sin(t*3);legR.rotation.x=Math.sin(t*3)}
-else if(mode=="dance"){jack.position.y=Math.abs(Math.sin(t*4))*.35;jack.rotation.y+=.08;armL.rotation.z=2+Math.sin(t*5);armR.rotation.z=-2-Math.cos(t*5)}
-else{jack.position.y=Math.sin(t)*.04;armL.rotation.x*=.9;armR.rotation.x*=.9;legL.rotation.x*=.9;legR.rotation.x*=.9}
-ctl.update();ren.render(scene,cam)}animate();say("Jack v5 virtual immersion online. Drag to look around.");
+try{let d=await(await fetch(S+"/jack/talk?msg="+encodeURIComponent(cmd.value))).json();say(d.reply)}catch(e){say("Jack heard you. Immersion brain online.")}};
+function animate(){requestAnimationFrame(animate);t+=.045;
+if(mode=="walk"){jack.position.z=Math.sin(t*.65)*2.4;jack.rotation.y=Math.cos(t*.65)>0?0:Math.PI;armL.rotation.x=Math.sin(t*3.2);armR.rotation.x=-Math.sin(t*3.2);legL.rotation.x=-Math.sin(t*3.2);legR.rotation.x=Math.sin(t*3.2)}
+else if(mode=="dance"){jack.position.y=Math.abs(Math.sin(t*4))*.35;jack.rotation.y+=.07;armL.rotation.z=2.4+Math.sin(t*5);armR.rotation.z=-2.4-Math.cos(t*5)}
+else{jack.position.y=Math.sin(t)*.035;jack.rotation.y*=.96;armL.rotation.x*=.9;armR.rotation.x*=.9;armL.rotation.z*=.9;armR.rotation.z*=.9;legL.rotation.x*=.9;legR.rotation.x*=.9}
+ctl.update();ren.render(scene,cam)}animate();say("Jack v6 online, centered and immersive.");
 </script></body></html>
