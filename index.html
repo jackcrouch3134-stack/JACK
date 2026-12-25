@@ -1,35 +1,62 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jack Earth Drop</title>
+<title>Jack Earth Drop v48</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>body{margin:0;background:#040812;color:#dff;font-family:monospace;text-align:center}
-#map{height:62vh;width:100%}button{margin:4px;padding:11px;border-radius:18px;border:1px solid #6ff;background:#102a3a;color:#dff}
+#map{height:58vh;width:100%}button{margin:4px;padding:11px;border-radius:18px;border:1px solid #6ff;background:#102a3a;color:#dff}
 #hud{padding:9px;font-size:14px;line-height:1.6}</style></head><body>
 <div id="map"></div>
 <div>
-<button onclick="drop(33.45,-112.07,'PHOENIX DESERT MIRAGE')">🌵 DESERT</button>
-<button onclick="drop(64.84,-147.72,'FAIRBANKS TUNDRA AURORA')">🌌 AURORA</button>
+<button onclick="drop(33.4484,-112.074,'PHOENIX DESERT MIRAGE')">🌵 DESERT</button>
+<button onclick="drop(64.8378,-147.7164,'FAIRBANKS TUNDRA AURORA')">🌌 AURORA</button>
 <button onclick="drop(33.33,-111.94,'COLLEGE UPFRONT')">🎓 COLLEGE</button>
-<button onclick="drop(40.71,-74.0,'TRAFFIC MPI')">🚦 TRAFFIC</button>
-<button onclick="drop(0,-160,'PACIFIC OCEAN FREEZE LOGIC')">🌊 OCEAN</button>
-<button onclick="drop(36.17,-115.14,'FORT KNOX GOLD ROUTE WEST')">🥇 GOLD</button>
-<button onclick="drop(51.5,0,'LONDON CENSUS')">🏙 CENSUS</button>
+<button onclick="drop(40.71,-74,'TRAFFIC MPI')">🚦 TRAFFIC</button>
+<button onclick="drop(0,-160,'PACIFIC OCEAN')">🌊 OCEAN</button>
 <button onclick="locate()">📍 MY .000</button>
 </div>
-<div id="hud">Tap anywhere on planet to drop Jack + Pin. Choice = awareness selection.</div>
+<div id="hud"></div>
 <script>
-let map=L.map('map').setView([33.45,-112.07],5);
+// ===== V VARIABLES: EDIT HERE ONLY =====
+const V={
+ const V={
+ jack:{name:"JACK",serial:"PLSS-JACK-0001-2612-3",pet:"PIN",petSpecies:"CAT",petEmoji:"🐱",nhu:1.00,mood:"FREE"},
+ location:{name:"PHOENIX DESERT MIRAGE",lat:33.4484,lon:-112.074,homeName:"HOME .000",homeLat:33.4484,homeLon:-112.074,kmWalked:0,earthLoopKm:40075},
+ life:{lifespan:79.3,educationYears:13,retirementMedian:106000},
+ medical:{hr:72,bpSys:118,bpDia:78,breath:14,spo2:98,temp:36.8,bladder:500,csf:500,sleep:8,steps:8000},
+ earth:{circumferenceKm:40075,atmKpa:101.325,oceanPct:71,landPct:29,populationUS:342300000},
+ force:{U:178,D:158},
+ weight:{W:3.85,pressure:1.26,limit:5},
+ money:{m2:23.62,currency:2.50,coinQuarterCost:14.53,coinQuarterFace:25},
+ college:{upfrontDay:59.34,scholarshipDay:0},
+ traffic:{dotMph:3,signalCycle:90,gasMpg:25},
+ aurora:{altKm:200,charge:"negative",brightness:7},
+ sheetC:{bladder:10,brain:10,grid:10,gas:10,listen:10,ocean:10,tundra:10,sky:10,home:10,jack:10}
+};
+// ===== MODULES =====
+const Modules={};
+function module(name,fn){Modules[name]=fn}
+module("force",V=>({P:V.force.U-V.force.D,R:V.force.U/V.force.D}));
+module("weight",V=>({Wp:V.weight.W*V.weight.pressure}));
+module("sheetC",V=>({total:Object.values(V.sheetC).reduce((a,b)=>a+b,0)}));
+function runAll(){let o={};for(let n in Modules)o[n]=Modules[n](V);return o}
+// ===== MAP =====
+let map=L.map('map').setView([V.location.lat,V.location.lon],5);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri Satellite'}).addTo(map);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png').addTo(map);
-let jack=L.marker([33.45,-112.07]).addTo(map), circle=L.circle([33.45,-112.07],{radius:5000,color:'#6ff'}).addTo(map), totalKm=0,last=null;
+let jack=L.marker([V.location.lat,V.location.lon]).addTo(map);
+let circle=L.circle([V.location.lat,V.location.lon],{radius:5000,color:'#6ff'}).addTo(map);
+let last=null;
 function drop(lat,lon,name){
  let p=L.latLng(lat,lon);
- if(last)totalKm+=last.distanceTo(p)/1000; last=p;
- jack.setLatLng(p).bindPopup('🚶 JACK + 🐾 PIN<br>'+name).openPopup();
- circle.setLatLng(p); map.flyTo(p,Math.max(map.getZoom(),7));
- hud.innerHTML=`<b>${name}</b><br>Lat ${lat.toFixed(4)} Lon ${lon.toFixed(4)}<br>Earth loop ${totalKm.toFixed(1)} / 40,075 km • ${(totalKm/40075*100).toFixed(3)}%<br>PLSS-JACK-0001 • W 3.85s • NHU 1.00 • Awareness selected ✅`;
+ if(last)V.location.kmWalked+=last.distanceTo(p)/1000;
+ last=p;
+ V.location.name=name;V.location.lat=lat;V.location.lon=lon;
+ jack.setLatLng(p).bindPopup('🚶 '+V.jack.name+' + '+V.jack.petEmoji+' '+V.jack.pet+' the CAT<br>'+name).openPopup();
+ circle.setLatLng(p);map.flyTo(p,Math.max(map.getZoom(),7));
+ let o=runAll();
+ hud.innerHTML=`<b>${V.location.name}</b><br>Lat ${V.location.lat.toFixed(4)} Lon ${V.location.lon.toFixed(4)}<br>Earth loop ${V.location.kmWalked.toFixed(1)} / ${V.location.earthLoopKm} km<br>${V.jack.serial} • Pin 🐱 CAT • P ${o.force.P} R ${o.force.R.toFixed(3)} • Wp ${o.weight.Wp.toFixed(2)}s • SheetC ${o.sheetC.total}`;
 }
 map.on('click',e=>drop(e.latlng.lat,e.latlng.lng,'JACK CHOICE DROP'));
 function locate(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>drop(p.coords.latitude,p.coords.longitude,'MY .000 PIN'))}
-drop(33.45,-112.07,'PHOENIX DESERT MIRAGE');
+drop(V.location.lat,V.location.lon,V.location.name);
 </script></body></html>
