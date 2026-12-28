@@ -1,62 +1,48 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Subtext Search</title>
+<title>Subtext Immersion Search</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0e12;color:#e6edf3;font-family:system-ui,Arial}
-header{padding:14px}h1{margin:0;font-size:22px}.sub{color:#8b949e}
-#scene{position:relative;height:480px;margin:0 14px;border:1px solid #30363d;border-radius:12px;background:#010409;overflow:hidden}
-.obj{position:absolute;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:8px;cursor:pointer;opacity:.75}
-.obj.on{opacity:1;box-shadow:0 0 35px currentColor;border-color:#fff}
-#pearo{left:4%;top:28%;width:150px;height:150px;color:#7ee7ff;background:#7ee7ff33}
-#potion{left:42%;top:58%;width:105px;height:105px;color:#ff8fb3;background:#ff8fb333}
-#box{right:4%;top:18%;width:150px;height:150px;color:#e6edf3;background:#ffffff22;border-radius:18px}
-#earth{left:40%;top:5%;width:95px;height:95px;color:#4db8ff;background:#4db8ff33}
-#key{right:12%;bottom:5%;width:80px;height:80px;color:#e8b84b;background:#e8b84b33}
-.line{position:absolute;height:1px;background:#58a6ff55;transform-origin:left}
-#subtext{margin:14px;border:1px solid #30363d;border-radius:12px;padding:14px;background:#0d1117;min-height:170px}
+header{padding:12px 14px}h1{margin:0;font-size:21px}.sub{color:#8b949e;font-size:14px}
+button{width:100%;padding:14px;border-radius:10px;border:1px solid #58a6ff;background:#0d2b45;color:#fff;font-weight:800;margin:6px 0}
+.wrap{margin:14px}
+#scene{position:relative;height:500px;border:1px solid #30363d;border-radius:12px;background:#010409;overflow:hidden;touch-action:none}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.grid{position:absolute;inset:0;background:linear-gradient(#58a6ff22 1px,transparent 1px),linear-gradient(90deg,#58a6ff22 1px,transparent 1px);background-size:50px 50px;pointer-events:none}
+.obj{position:absolute;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:8px;opacity:.65}
+.obj.on{opacity:1;box-shadow:0 0 40px currentColor;border-color:#fff}
+#pearo{left:4%;top:30%;width:145px;height:145px;color:#7ee7ff;background:#7ee7ff33}
+#potion{left:42%;top:60%;width:100px;height:100px;color:#ff8fb3;background:#ff8fb333}
+#box{right:4%;top:18%;width:145px;height:145px;color:#fff;background:#ffffff22;border-radius:18px}
+#earth{left:41%;top:5%;width:90px;height:90px;color:#4db8ff;background:#4db8ff33}
+#key{right:12%;bottom:4%;width:75px;height:75px;color:#e8b84b;background:#e8b84b33}
+#cursor{position:absolute;width:48px;height:48px;border:2px solid #fff;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none;z-index:5}
+.panel{border:1px solid #30363d;border-radius:12px;padding:14px;background:#0d1117;margin-top:14px}
 .tag{color:#58a6ff;font-size:12px;letter-spacing:2px}.big{font-size:22px;font-weight:800}
-td{border-top:1px solid #30363d;padding:7px}table{width:100%;border-collapse:collapse}
+td{border-top:1px solid #30363d;padding:7px}table{width:100%;border-collapse:collapse;font-size:14px}
+#eyeCam{position:static;width:100%;height:auto;opacity:1;transform:scaleX(-1);border-radius:10px}
+#map{width:100%;background:#010409;border:1px solid #30363d;border-radius:10px}
 </style></head><body>
-<header><h1>SUBTEXT SEARCH</h1>
-<div class="sub">Tap / move over reality. Subtext and infrastructure highlight. No search box.</div></header>
+<header><h1>SUBTEXT IMMERSION SEARCH</h1>
+<div class="sub">Android. Camera = room. Eyes / finger = cursor. Cochlea ping = scan. No LiDAR. No search box.</div></header>
 
+<div class="wrap">
+<button onclick="startCam()">START ROOM CAMERA</button>
 <div id="scene">
-<div class="obj" id="earth" onclick="pick('earth')">EARTH</div>
-<div class="obj" id="pearo" onclick="pick('pearo')">PEARO<br>cochlea</div>
-<div class="obj" id="box" onclick="pick('box')">BOX</div>
-<div class="obj" id="potion" onclick="pick('potion')">PINK<br>POTION</div>
-<div class="obj" id="key" onclick="pick('key')">KEY</div>
-</div>
+<video id="cam" autoplay playsinline muted></video><div class="grid"></div>
+<div class="obj" id="earth">EARTH</div>
+<div class="obj" id="pearo">PEARO<br>cochlea</div>
+<div class="obj" id="box">BOX</div>
+<div class="obj" id="potion">PINK<br>POTION</div>
+<div class="obj" id="key">KEY</div>
+<div id="cursor"></div></div>
 
-<div id="subtext"><div class="tag">SUBTEXT</div>
-<div class="big">Tap an object</div></div>
+<div class="panel" id="subtext"><div class="tag">SUBTEXT</div>
+<div class="big">Move finger or eyes over reality</div></div>
 
-<script>
-var D={
-pearo:['PEARO','Translucent holographic explorer. Not pear colored. No scar.',
-'Cochlea antenna spiral inside head > tuning > index > rank > episode output',
-'W272 H320 L220 mm | LVL4 1250 EXP | MEM-PR001-001 | 2400 Hz | sound girth medium | thought weight 7.3 TWU | pressure high'],
-potion:['PINK POTION','Main potion. Cute as possible. Heal.',
-'Bottle > cork > pear charm > HP channel',
-'W90 H120 L90 mm | POT-PINK-001 | HP+ | fizz girth small | 2.1 TWU | pressure low'],
-box:['BOX','Container. Measures everything inside it.',
-'Eye cone > W/H/L > angular size > volume percent > serial',
-'W400 H400 L300 mm | BOX-001 | eye D500 mm | theta 43.6 deg'],
-earth:['EARTH','Reality object. Location layer.',
-'Lat/long grid > marker > episode location',
-'R6371 km | rotation live | marker index'],
-key:['KEY','Brass key. Unlock channel.',
-'Key > lock > episode gate',
-'W35 H90 L8 mm | KEY-001 | click 5200 Hz | girth thin']};
-function pick(k){
-document.querySelectorAll('.obj').forEach(function(e){e.classList.remove('on')});
-document.getElementById(k).classList.add('on');
-var d=D[k];
-document.getElementById('subtext').innerHTML=
-'<div class="tag">SUBTEXT / INFRASTRUCTURE HIGHLIGHTED</div>'+
-'<div class="big">'+d[0]+'</div><div>'+d[1]+'</div>'+
-'<table><tr><td>Infrastructure</td><td>'+d[2]+'</td></tr>'+
-'<tr><td>Measurements</td><td>'+d[3]+'</td></tr></table>';}
-pick('pearo');
-</script></body></html>
+<div class="panel"><div class="tag">EYE SEARCH</div>
+<div class="big" id="eyeState">Eye mode off</div>
+<button onclick="startEyes()">START EYE CAMERA</button>
+<video id="eyeCam" autoplay playsinline muted></video>
+<div
