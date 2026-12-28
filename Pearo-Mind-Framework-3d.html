@@ -1,0 +1,257 @@
+<!-- Pearo-Mind-Framework-3D.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pearo Mind Framework 3D</title>
+<style>
+body{margin:0;background:#000814;color:#bfe9ff;font-family:system-ui;overflow:hidden}
+.panel{position:fixed;top:10px;width:310px;max-height:94vh;overflow:auto;background:#001226d9;border:1px solid #0af;border-radius:16px;padding:13px;backdrop-filter:blur(8px)}
+#ui{left:10px}#log{right:10px;font:12px monospace;white-space:pre-wrap}
+button{background:#063b66;color:#dff6ff;border:1px solid #0af;border-radius:999px;padding:7px 11px;margin:3px;cursor:pointer}
+button.active{background:#d63384}
+input,select{width:100%;box-sizing:border-box;margin:4px 0;padding:8px;border-radius:9px;border:1px solid #0af;background:#001a33;color:#fff}
+.sample{border:1px solid #0af66;border-radius:10px;padding:7px;margin:5px 0;cursor:pointer}
+.meter{height:10px;background:#123;border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#0af,#f0f)}
+@media(max-width:850px){#log{display:none}.panel{width:calc(100% - 46px)}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<div class="panel" id="ui">
+<h2>PEARO 3D BRAIN</h2>
+<p id="node">Click port node</p>
+<button id="heard" class="active">TO BE HEARD</button>
+<button id="hear">TO HEAR</button>
+
+<h3>Insertable Technical Information</h3>
+<p>Sampled presets. Click sample to load, replace it with your thought.</p>
+<div id="samples"></div>
+
+<h3>Create Individualized Usage</h3>
+<p>Made by thought inside the mind.</p>
+<input id="thought" placeholder="Type thought inside mind...">
+<input id="usage" placeholder="Usage name: FOCUS, CALM, MEMORY">
+<label>Contrast Build</label>
+<input id="contrast" type="range" min="0" max="100" value="65">
+<label>Sentiment Score</label>
+<input id="sentiment" type="range" min="-100" max="100" value="40">
+<label>Syndromatic Relief</label>
+<input id="relief" type="range" min="0" max="100" value="30">
+<button id="create">CREATE + DOCK INSERT</button>
+<button id="replace">REPLACE SELECTED SAMPLE</button>
+
+<h3>Sentient Drone Port</h3>
+<button id="drone">PLUG IN SENTIENT DRONE</button>
+<button id="scan">REVERSE LIDAR SCAN</button>
+<p id="droneInfo">No drone docked</p>
+
+<h3>Circuit Draw</h3>
+<p>Source gel balancer: <b id="source">100</b>%</p>
+<div class="meter"><div class="fill" id="sourceFill" style="width:100%"></div></div>
+<p>Mechanical charge: <b id="mech">0</b><br>
+Electrical current: <b id="current">0</b><br>
+Return sump ground: <b id="sump">0</b></p>
+<button id="stim">⚡ DRIVE CHARGE TO CIRCUIT</button>
+</div>
+
+<div class="panel" id="log"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+camera.position.set(0,1.4,9.5);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const brain=new THREE.Group();scene.add(brain);
+const $=id=>document.getElementById(id);
+
+// Brain hemispheres
+function hemi(side){
+ const N=8500,p=new Float32Array(N*3);
+ for(let i=0;i<N;i++){
+  const u=Math.random()*6.283,v=Math.acos(2*Math.random()-1);
+  let x=Math.sin(v)*Math.cos(u),y=Math.cos(v),z=Math.sin(v)*Math.sin(u);
+  const f=1+.12*Math.sin(u*9+v*13)+.07*Math.sin(z*18+x*10);
+  p.set([side*.95+x*1.55*f,y*1.75*f+.2,z*2.45*f],i*3);
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ return new THREE.Points(g,new THREE.PointsMaterial({color:0x19bfff,size:.035,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));
+}
+brain.add(hemi(-1),hemi(1));
+
+// Retinal fixation core
+const core=new THREE.Mesh(new THREE.SphereGeometry(.27,32,32),new THREE.MeshBasicMaterial({color:0xffffff}));
+brain.add(core);
+const rings=[0,1,2].map(i=>{
+ const r=new THREE.Mesh(new THREE.TorusGeometry(.55+i*.3,.015,8,90),new THREE.MeshBasicMaterial({color:0x66eaff}));
+ brain.add(r);return r;
+});
+
+// Ports / nodes
+const systems=[
+["Cognition Port",-1.4,1.3,1.9,0x66ccff],["Memory Port",-.5,1.9,.5,0x99ccff],
+["Language Port",.9,1.6,.7,0xffcc66],["Emotion Port",1.8,.6,-.5,0xff66cc],
+["Sensory Port",-1.8,-.3,.8,0x99ffcc],["Motor Port",1.3,-1.2,-1,0xff9966],
+["Balance Port",-1.1,-1.8,.6,0xffff99],["Retinal Fixation",0,0,0,0xffffff],
+["Gel Pulley Balancer",-2.1,-1.4,-.6,0x33ddff],["Text Without Text",-.8,-.5,1.8,0xcc99ff],
+["Extraterrestrial Gel Syphon",.5,-1.6,.3,0xaaffaa],["Pituitary Sump Ground",0,-2.2,.4,0x3399ff]
+];
+const nodes=systems.map(s=>{
+ const m=new THREE.Mesh(new THREE.SphereGeometry(.15,20,20),new THREE.MeshBasicMaterial({color:s[4]}));
+ m.position.set(s[1],s[2],s[3]);m.userData={name:s[0],charge:0,insert:null};
+ brain.add(m);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.025,8,32),new THREE.MeshBasicMaterial({color:0x0af}));
+ ring.position.copy(m.position);brain.add(ring);m.userData.ring=ring;
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([m.position,new THREE.Vector3()]),
+  new THREE.LineBasicMaterial({color:0x1188cc,transparent:true,opacity:.4}));
+ brain.add(line);
+ return m;
+});
+
+// Sampled insertable technical information, replaceable
+let samples=[
+ {usage:"FOCUS",thought:"acute sight text without text",contrast:80,sentiment:45,relief:25},
+ {usage:"CALM",thought:"standing mind balance logic",contrast:45,sentiment:70,relief:65},
+ {usage:"MEMORY",thought:"frontal webbing tile coordinate",contrast:70,sentiment:20,relief:35},
+ {usage:"ALERT",thought:"sharp edge reference gas visible",contrast:95,sentiment:-10,relief:15},
+ {usage:"LEARN",thought:"gel pulley thinning super finite",contrast:60,sentiment:55,relief:40}
+];
+let selectedSample=0,selected=nodes[7],goal="TO BE HEARD";
+let source=100,sump=0,mech=0,serialLog=1,droneSerial=1;
+const drones=[],pulses=[];
+
+function log(x){$("log").textContent="#"+String(serialLog++).padStart(3,"0")+" "+x+"\n"+$("log").textContent}
+function renderSamples(){
+ $("samples").innerHTML=samples.map((s,i)=>
+ `<div class="sample" onclick="loadSample(${i})"><b>${s.usage}</b> contrast ${s.contrast} sentiment ${s.sentiment}<br>${s.thought}</div>`).join("");
+}
+window.loadSample=i=>{
+ selectedSample=i;const s=samples[i];
+ $("usage").value=s.usage;$("thought").value=s.thought;
+ $("contrast").value=s.contrast;$("sentiment").value=s.sentiment;$("relief").value=s.relief;
+ log("Sample loaded: "+s.usage);
+};
+renderSamples();loadSample(0);
+
+function currentInsert(){
+ return {usage:($("usage").value||"THOUGHT").toUpperCase(),
+ thought:$("thought").value||"thought inside mind",
+ contrast:+$("contrast").value,sentiment:+$("sentiment").value,relief:+$("relief").value};
+}
+function dockInsert(insert){
+ selected.userData.insert=insert;
+ // Mechanical charge: contrast builds, relief vents excess, sentiment direction
+ mech=Math.max(0,insert.contrast*(1-insert.relief/180)+insert.sentiment*.25);
+ $("mech").textContent=mech.toFixed(1);
+ $("node").textContent=selected.userData.name+" docked: "+insert.usage;
+ log("DOCK INSERT "+insert.usage+" -> "+selected.userData.name);
+ log("Thought: "+insert.thought);
+ log("Contrast build "+insert.contrast+", syndromatic relief "+insert.relief+", mechanical charge "+mech.toFixed(1));
+ selected.scale.setScalar(1.7);setTimeout(()=>selected.scale.setScalar(1),220);
+}
+$("create").onclick=()=>dockInsert(currentInsert());
+$("replace").onclick=()=>{
+ samples[selectedSample]=currentInsert();renderSamples();
+ log("Sample replaced by individualized usage: "+samples[selectedSample].usage);
+ dockInsert(samples[selectedSample]);
+};
+
+// Electrical circuitry: source gel -> mechanical conversion -> node -> sump ground
+function driveCircuit(){
+ if(!selected.userData.insert)dockInsert(currentInsert());
+ const resistance=2+(100-selected.userData.insert.contrast)/25; // gel strand
+ const voltage=mech/10;
+ const current=voltage/resistance;
+ const draw=Math.min(source,current*4);
+ source-=draw;sump+=draw;
+ selected.userData.charge+=current*10;
+ $("source").textContent=source.toFixed(1);
+ $("sourceFill").style.width=source+"%";
+ $("current").textContent=current.toFixed(2)+" A model";
+ $("sump").textContent=sump.toFixed(1);
+ log("CIRCUIT draw "+draw.toFixed(2)+" from gel balancer, current "+current.toFixed(2)+", return sump ground "+sump.toFixed(1));
+ if(source<20){source+=40;sump=Math.max(0,sump-40);log("Gel recycle thinning refill +40");}
+ for(let i=0;i<8;i++){
+  const p=new THREE.Mesh(new THREE.SphereGeometry(.06,10,10),
+   new THREE.MeshBasicMaterial({color:goal==="TO BE HEARD"?0x00ffff:0xff66cc}));
+  p.userData={from:selected.position.clone(),t:-i*.07};brain.add(p);pulses.push(p);
+ }
+}
+$("stim").onclick=driveCircuit;
+
+// Sentient drones, serial handshake, sharable port, reverse lidar
+$("drone").onclick=()=>{
+ const sn="SN-"+String(droneSerial++).padStart(3,"0");
+ const d=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),
+  new THREE.MeshBasicMaterial({color:0x224466,wireframe:true}));
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.11,16,16),
+  new THREE.MeshBasicMaterial({color:0x00eeff}));
+ eye.position.z=.24;d.add(body,eye);
+ d.position.copy(selected.position).multiplyScalar(1.45);
+ d.userData={sn,port:selected.userData.name,sentient:true,useful:true};
+ brain.add(d);drones.push(d);
+ $("droneInfo").textContent=sn+" sentient, docked sharable port: "+selected.userData.name;
+ log("DRONE HANDSHAKE "+sn+" sentient origin ACCEPT, useful to device");
+ log(sn+" Bluetooth reverse lidar ready, serial attached, not environment");
+};
+$("scan").onclick=()=>{
+ if(!drones.length)return log("No drone. Plug in sentient drone first.");
+ const d=drones[drones.length-1];
+ log(d.userData.sn+" REVERSE LIDAR signal out, environment mapped back");
+ log("Classification: drone sentient ACCEPT / rock chair inanimate REJECT no usefulness");
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.4,.02,8,60),
+  new THREE.MeshBasicMaterial({color:0x00ffcc,transparent:true,opacity:.9}));
+ ring.position.copy(d.position);ring.userData.lidar=true;brain.add(ring);
+ setTimeout(()=>brain.remove(ring),1400);
+};
+
+// Goal
+function setGoal(g){goal=g;$("heard").classList.toggle("active",g==="TO BE HEARD");$("hear").classList.toggle("active",g==="TO HEAR");log("Goal "+g)}
+$("heard").onclick=()=>setGoal("TO BE HEARD");
+$("hear").onclick=()=>setGoal("TO HEAR");
+
+// Click port, drag rotates
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+addEventListener('pointerdown',e=>{
+ if(e.target.closest('.panel'))return;
+ mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ ray.setFromCamera(mouse,camera);
+ const hit=ray.intersectObjects(nodes)[0];
+ if(hit){selected=hit.object;$("node").textContent=selected.userData.name;log("Port selected "+selected.userData.name)}
+});
+
+let t=0;
+function animate(){
+ requestAnimationFrame(animate);t+=.016;
+ brain.rotation.y+=.0022;
+ core.scale.setScalar(1+Math.sin(t*4)*.16);
+ rings.forEach((r,i)=>{r.rotation.x=t*(.5+i*.25);r.rotation.y=t*.7});
+ nodes.forEach(n=>n.userData.ring.lookAt(camera.position));
+ drones.forEach((d,i)=>{d.position.y+=Math.sin(t*3+i)*.0015;d.lookAt(0,0,0)});
+ for(let i=pulses.length-1;i>=0;i--){
+  const p=pulses[i];p.userData.t+=.028;if(p.userData.t<0)continue;
+  const a=goal==="TO BE HEARD"?p.userData.from:new THREE.Vector3();
+  const b=goal==="TO BE HEARD"?new THREE.Vector3():p.userData.from;
+  p.position.lerpVectors(a,b,p.userData.t);
+  if(p.userData.t>=1){brain.remove(p);pulses.splice(i,1)}
+ }
+ controls.update();renderer.render(scene,camera);
+}
+animate();
+log("3D brain online. Ports docking network active.");
+log("Samples insertable, replaceable by individualized thought usages.");
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
