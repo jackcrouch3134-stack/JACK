@@ -1,10 +1,10 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jack Earth Drop v51</title>
+<title>Jack Earth Drop v54</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>body{margin:0;background:#040812;color:#dff;font-family:monospace;text-align:center}
-#map{height:52vh;width:100%}button{margin:4px;padding:11px;border-radius:18px;border:1px solid #6ff;background:#102a3a;color:#dff}
-#hud{padding:9px;font-size:14px;line-height:1.6}video{width:160px;border-radius:14px;display:none;margin:6px auto}</style></head><body>
+#map{height:38vh;width:100%}button,select{margin:4px;padding:10px;border-radius:18px;border:1px solid #6ff;background:#102a3a;color:#dff}
+#hud{padding:9px;font-size:14px;line-height:1.6}video{width:130px;border-radius:14px;display:none;margin:6px auto}</style></head><body>
 <div id="map"></div>
 <div>
 <button onclick="drop(33.4484,-112.074,'PHOENIX DESERT MIRAGE')">🌵 DESERT</button>
@@ -13,50 +13,82 @@
 <button onclick="drop(40.71,-74,'TRAFFIC MPI')">🚦 TRAFFIC</button>
 <button onclick="drop(0,-160,'PACIFIC OCEAN')">🌊 OCEAN</button>
 <button onclick="locate()">📍 MY .000</button><br>
-<button onclick="unlock()">🔓 UNLOCK JACK</button>
+<button id="unlockBtn">🔓 HOLD UNLOCK JACK</button>
 <button onclick="cameraCheck()">👁 CAMERA CHECK</button>
-<button onclick="stopCamera()">⏹ STOP CAMERA</button>
+<button onclick="stopCamera()">⏹ STOP CAMERA</button><br>
+<select id="characterSel" onchange="render()">
+<option value="JACK">🚶 JACK</option>
+<option value="STAR">🐱⭐ STAR</option>
+<option value="KITTY">🐱 KITTY = STAR</option>
+<option value="PEARO">🍐 PEARO</option>
+<option value="LITTLE_LIGHT">✨ LITTLE LIGHT</option>
+<option value="DIAMOND_MAN">◆ DIAMOND MAN</option>
+</select>
+<select id="missionSel" onchange="render()">
+<option value="JACK-EARTH-DROP">JACK EARTH DROP</option>
+<option value="STAR-JACK">STAR WITH JACK</option>
+<option value="KITTY-PEARO-TESSERACT">KITTY + PEARO TESSERACT</option>
+<option value="PEARO-RIVER-TESSERACT">PEARO RIVER → TESSERACT</option>
+<option value="DIAMOND-BRIDGE">◆ DIAMOND BRIDGE</option>
+<option value="SEPARATE-MINDS-SHARED-WALK">SEPARATE MINDS / SHARED WALK</option>
+</select><br>
+<button onclick="setGround()">🌱 SET NATURAL GROUND G0</button>
+<button onclick="addBulk('DREAM')">🌙 ADD DREAM</button>
+<button onclick="addBulk('MEMORY')">🧠 ADD MEMORY BOX</button>
+<button onclick="addBulk('THOUGHT')">💭 ADD THOUGHT</button>
 </div>
 <video id="cam" autoplay playsinline muted></video>
 <div id="hud"></div>
 <script>
+const Characters={
+ JACK:{id:"JACK",serial:"PLSS-JACK-0001-2612-3",storyline:"Earth Drop / .000 pin",groundName:"home calm"},
+ STAR:{id:"STAR",alias:"KITTY",storyline:"Star with Jack",groundName:"home / Jack calm"},
+ KITTY:{id:"STAR",form:"KITTY",storyline:"RIVER → TESSERACT DRIFT",groundName:"river raft / Pearo calm",voice:"*mew!*"},
+ PEARO:{id:"PEARO",type:"Starter Guy v1.1",nature:"Heroic Tranquil",gear:"rainbow scarf, leaf cape, rainbow tube",storyline:"RIVER → TESSERACT DRIFT",groundName:"floating river raft",voice:"*splash!*",rule:"PEAR • KEY • GO"},
+ LITTLE_LIGHT:{id:"LITTLE_LIGHT",storyline:"RIVER → TESSERACT DRIFT",voice:"*twinkle*"},
+ DIAMOND_MAN:{id:"DIAMOND_MAN",role:"bridge translator dream status <-> thought scenario",storyline:"DIAMOND BRIDGE"}
+};
 const V={
- jack:{name:"JACK",serial:"PLSS-JACK-0001-2612-3",pet:"STAR",petEmoji:"🐱⭐",unlocked:false},
- star:{intuition:["mood","safe person","storm coming","home direction","close or space"]},
+ jack:{unlocked:false},
  location:{name:"PHOENIX DESERT MIRAGE",lat:33.4484,lon:-112.074,kmWalked:0,earthLoopKm:40075},
  force:{U:178,D:158},weight:{W:3.85,pressure:1.26},
  sheetC:{bladder:10,brain:10,grid:10,gas:10,listen:10,ocean:10,tundra:10,sky:10,home:10,jack:10},
- log:[]
+ bulks:{DREAM:[],MEMORY:[],THOUGHT:[]},
+ ground:null,log:[]
 };
-const Modules={};
-function module(n,f){Modules[n]=f}
-module("force",V=>({P:V.force.U-V.force.D,R:V.force.U/V.force.D}));
-module("weight",V=>({Wp:V.weight.W*V.weight.pressure}));
-module("sheetC",V=>({total:Object.values(V.sheetC).reduce((a,b)=>a+b,0)}));
-function runAll(){let o={};for(let n in Modules)o[n]=Modules[n](V);return o}
-function addLog(t){V.log.push(new Date().toLocaleString()+" "+t);localStorage.setItem("jackLog",JSON.stringify(V.log));render()}
-function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
-function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
-async function unlock(){
- try{
-  if(!window.PublicKeyCredential)throw new Error("passkey not supported");
-  let saved=localStorage.getItem("jackPasskeyId");
-  let challenge=crypto.getRandomValues(new Uint8Array(32));
-  if(!saved){
-   let cred=await navigator.credentials.create({publicKey:{
-    challenge,rp:{name:"Jack Earth Drop",id:location.hostname},
-    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"jack",displayName:"JACK"},
-    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
-    authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
-    timeout:60000
-   }});
-   localStorage.setItem("jackPasskeyId",b64(cred.rawId));
-   V.jack.unlocked=true;addLog("PASSKEY CREATED + UNLOCKED JACK");
-  }else{
-   await navigator.credentials.get({publicKey:{
-    challenge,rpId:location.hostname,userVerification:"required",timeout:60000,
-    allowCredentials:[{type:"public-key",id:unb64(saved)}]
-   }});
-   V.jack.unlocked=true;addLog("UNLOCKED JACK passkey OK");
-  }
- }catch(e){V.jack.unlocked=false;addLog("UNLOCK FAILED: "+e.name+" "+e
+function rawForces(){return{
+ P:V.force.U-V.force.D,R:+(V.force.U/V.force.D).toFixed(3),
+ Wp:+(V.weight.W*V.weight.pressure).toFixed(2),
+ SheetC:Object.values(V.sheetC).reduce((a,b)=>a+b,0),
+ lat:+V.location.lat.toFixed(4),lon:+V.location.lon.toFixed(4),
+ place:V.location.name,unlocked:V.jack.unlocked}}
+function snapshot(){
+ let raw=rawForces(),g=V.ground||raw,delta={},ratio={};
+ ["P","R","Wp","SheetC"].forEach(k=>{delta[k]=+(raw[k]-g[k]).toFixed(3);ratio[k]=g[k]?+(raw[k]/g[k]).toFixed(3):1});
+ return{raw,groundId:V.ground?"G0-NATURAL":"G0-UNSET=RAW",ground:g,delta,ratio};
+}
+function setGround(){V.ground=rawForces();localStorage.setItem("jackGround",JSON.stringify(V.ground));
+ addLog("NATURAL GROUND G0 set P "+V.ground.P+" SheetC "+V.ground.SheetC+" @ "+V.ground.place)}
+function letterSum(s){return [...s.toUpperCase()].reduce((a,c)=>a+(c>='A'&&c<='Z'?((c.charCodeAt(0)-65)%9)+1:0),0)}
+function digitSum(s){return [...s].reduce((a,c)=>a+(c>='0'&&c<='9'?+c:0),0)}
+function reduce9(n){while(n>9)n=digitSum(String(n));return n||9}
+function lastOf(type){let a=V.bulks[type];return a.length?a[a.length-1]:null}
+function processBulk(type,title,text,mood,intensity,element){
+ let now=new Date(),pad=n=>String(n).padStart(2,'0');
+ let date=`${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}`;
+ let time=`${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+ let nameN=reduce9(letterSum(title)),textN=reduce9(letterSum(text));
+ let dateN=reduce9(digitSum(date)),moodN=reduce9(letterSum(mood));
+ let rawCore=nameN+textN+dateN+moodN+intensity,core=reduce9(rawCore);
+ let master=[11,22,33].includes(rawCore)?rawCore:null;
+ let character=characterSel.value,mission=missionSel.value;
+ let seed=type+date+time+character+mission+title+text+mood+intensity;
+ let hash=0;for(let c of seed)hash=(hash*31+c.charCodeAt(0))>>>0;
+ let checksum=String(hash%10000).padStart(4,'0');
+ let prefix={DREAM:'DR',MEMORY:'ME',THOUGHT:'TH'}[type];
+ let eventNumber=`${prefix}-${date}-${time}-${core}-${checksum}`;
+ let lastDream=lastOf('DREAM');
+ let diamondLink={
+  bridge:"DIAMOND_MAN",
+  dreamStatus:lastDream?{eventNumber:lastDream.eventNumber,core:lastDream.numerology.core,title:lastDream.title}:null,
+  thoughtScenario:type==="THOUGHT"?{eventNumber,core,title}:null
