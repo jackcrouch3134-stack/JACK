@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JACK Dreamscape Range</title>
+<title>JACK ALONE - Dreamscape Range</title>
 <style>
 body{margin:0;background:#05070d;color:#fff;font-family:Arial;text-align:center}
 #top{padding:8px;background:#0a0f1c}
@@ -8,8 +8,10 @@ select,button,input{padding:10px;margin:4px;border-radius:10px;border:1px solid 
 #found{background:#101827;border:1px solid #4A7BB5;border-radius:12px;padding:8px;margin:6px;text-align:left}
 #chain{font-size:12px;line-height:1.6;padding:4px}
 canvas{display:block;width:100vw;height:470px;background:#05070d;touch-action:none}
+h1{color:#7CFC00;margin:6px;font-size:28px}
 </style></head><body>
-<div id="top"><b>JACK ALONE</b> <small id="serial"></small><br>
+<div id="top"><h1>JACK ALONE 🦸</h1>
+<b>DREAMSCAPE RANGE</b> <small id="serial"></small><br>
 <select onchange="setSuit(this.value)">
 <option value="blue">Blue Soul Suit - Flight</option>
 <option value="shadow">Shadow Suit - Dreamscape Ability</option></select>
@@ -69,7 +71,7 @@ function rangeScan(){
  '<b>Exact match:</b> '+(hits.length?hits.map(function(l){return l[0]+' JACK-001-'+l[1]}).join(', '):
  'Held in Sight 🔗 Dream. Switch Dreamscape + Hyperspace, scan again for exact lock.');
 }
-drawChain();aiSay('Ready v13. Range Scan ready, brain separate in tesseract.');
+drawChain();aiSay('Ready Jack v16. Range Scan ready, brain separate in tesseract.');
 var cv=document.getElementById('c'),x=cv.getContext('2d'),W,H;
 function size(){var d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
 cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
