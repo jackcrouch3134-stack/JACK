@@ -1,54 +1,138 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jack One App v4.1</title>
+<title>Box Measurement System v6</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#020812;color:#d8ffe8;font-family:system-ui,Arial}
-header{padding:14px}.logo{font-size:34px;font-weight:900;color:#8dff57;text-shadow:0 0 24px #00ff66}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px}
-button{background:#062b1c;color:#8dff57;border:1px solid #00ff88;border-radius:10px;padding:13px 4px;font-weight:900;cursor:pointer}
-button.sel{background:#00ff88;color:#000}
-.box{margin:14px;border:1px solid #00ffcc88;border-radius:16px;padding:12px;background:#04192d}
-iframe{width:100%;height:74vh;border:2px solid #00ffcc;border-radius:14px;background:#020812}
-input{width:100%;background:#020812;color:#8dff57;border:1px solid #00ffcc66;border-radius:8px;padding:10px;font-weight:700}
-table{width:100%;border-collapse:collapse}th,td{border:1px solid #00ffcc55;padding:6px}th{background:#062b1c;color:#8dff57}
+*{box-sizing:border-box}body{margin:0;background:#0b0e12;color:#e6edf3;font-family:system-ui,Arial}
+header{padding:16px;border-bottom:1px solid #30363d}h1{margin:0;font-size:24px;letter-spacing:1px}
+.sub{color:#8b949e}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px}
+button{background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:13px 4px;font-weight:700;cursor:pointer}
+button.sel{background:#e6edf3;color:#000}
+.panel{display:none;margin:0 14px 14px;border:1px solid #30363d;border-radius:12px;padding:14px;background:#0d1117}
+.panel.on{display:block}canvas{width:100%;background:#010409;border:1px solid #30363d;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #30363d;padding:7px;text-align:left}
+th{background:#161b22}input[type=range]{width:100%}select{width:100%;padding:11px;background:#161b22;color:#fff;border:1px solid #30363d;border-radius:8px}
+.pink{color:#ff8fb3}.big{font-size:20px;font-weight:800}
 </style></head><body>
-<header><div class="logo">JACK ONE APP 🍐👁️</div>
-<div>v4.1 • JACK repo + viewer repo • LVL 4 • +1250 EXP</div></header>
+<header><h1>BOX MEASUREMENT SYSTEM</h1>
+<div class="sub">v6 | Eye / Box / Contents | Pearo explorer case</div></header>
 
 <div class="tabs">
-<button id="t_card" onclick="openTab('card')">🃏 CARD V3</button>
-<button id="t_gen" onclick="openTab('gen')">🧭 GEN V2</button>
-<button id="t_life" onclick="openTab('life')">🍐 LIFE EXP</button>
-<button id="t_vindex" onclick="openTab('vindex')">🌍 VIEWER INDEX</button>
-<button id="t_viewer" onclick="openTab('viewer')">👁️ VIEWER</button>
-<button id="t_cartoon" onclick="openTab('cartoon')">🎬 CARTOON</button>
+<button id="b_box" onclick="go('box')">BOX / EYE</button>
+<button id="b_inside" onclick="go('inside')">INSIDE BOX</button>
+<button id="b_pearo" onclick="go('pearo')">PEARO</button>
+<button id="b_earth" onclick="go('earth')">EARTH</button>
+<button id="b_serial" onclick="go('serial')">SERIALS</button>
+<button id="b_viewer" onclick="go('viewer')">VIEWER</button>
 </div>
 
-<div class="box"><h2 id="title">CARD V3</h2>
-<iframe id="frame" src="V3.html"></iframe></div>
+<div id="p_box" class="panel">
+<h2>Eye looking at box</h2>
+<canvas id="cv" width="700" height="420"></canvas>
+<label>Item inside box</label>
+<select id="item" onchange="calc()">
+<option value="pearo">Pearo</option><option value="potion">Pink potion (main)</option>
+<option value="key">Brass key</option><option value="pack">Backpack</option>
+<option value="box">The box itself</option></select>
+<label>Eye distance D: <span id="dVal">500</span> mm</label>
+<input id="D" type="range" min="100" max="2000" value="500" oninput="calc()">
+<label>Yaw: <span id="yVal">0</span> deg</label>
+<input id="yaw" type="range" min="-60" max="60" value="0" oninput="calc()">
+<div id="out"></div></div>
 
-<div class="box"><h3>SPREADSHEET • SERIALS</h3>
-<table><tr><th>System</th><th>Serial</th><th></th></tr>
-<tr><td>🧠 MEMORY</td><td><input id="sMem" value="MEM-PR001-001"></td><td><button onclick="gen('MEM','sMem')">GEN</button></td></tr>
-<tr><td>🌙 DREAM</td><td><input id="sDream" value="DREAM-PR001-001"></td><td><button onclick="gen('DREAM','sDream')">GEN</button></td></tr>
-<tr><td>💭 THOUGHT</td><td><input id="sThought" value="THOUGHT-PR001-001"></td><td><button onclick="gen('THOUGHT','sThought')">GEN</button></td></tr>
-</table><div id="log"></div></div>
+<div id="p_inside" class="panel"><h2>Everything inside the box</h2>
+<div id="insideTable"></div></div>
 
-<footer style="padding:14px"><b>STARTER GUY v4.1 ONE APP</b> 🍐🔑</footer>
+<div id="p_pearo" class="panel">
+<h2>Pearo, game style explorer</h2>
+<table>
+<tr><th>Field</th><th>Spec</th></tr>
+<tr><td>Shape</td><td>Pear, W/H 0.85, H 320 mm, head:body 1:1.2</td></tr>
+<tr><td>Body / leaf</td><td>#7ED321 / #4CAF2A, 2 leaves</td></tr>
+<tr><td>Level</td><td>LVL 4, +1250 EXP</td></tr>
+<tr><td>Serial</td><td>MEM-PR001-001, on backpack</td></tr>
+<tr><td class="pink">Main potion</td><td class="pink">Pink heal, round bottle, cork, pear charm, happy face, HP+</td></tr>
+<tr><td>Variants</td><td>Green, blue, purple, yellow</td></tr>
+<tr><td>Never</td><td>Stretch, recolor, drop key / backpack / leaf</td></tr>
+</table></div>
+
+<div id="p_earth" class="panel"><h2>Earth</h2>
+<canvas id="earth" width="700" height="700"></canvas>
+<button style="width:100%;margin-top:8px" onclick="spin=!spin">SPIN ON/OFF</button></div>
+
+<div id="p_serial" class="panel"><h2>Thought / Memory / Dream</h2>
+<select id="stype"><option>MEM</option><option>DREAM</option><option>THOUGHT</option></select>
+<button style="width:100%;margin:8px 0" onclick="gen()">GENERATE ID</button>
+<p id="serialOut" class="big">MEM-PR001-001-L4-NW</p><div id="log"></div></div>
+
+<div id="p_viewer" class="panel"><h2>Viewer pages</h2>
+<button style="width:100%;margin:4px 0" onclick="location.href='https://jackcrouch3134-stack.github.io/viewer/static/index.html'">VIEWER INDEX</button>
+<button style="width:100%;margin:4px 0" onclick="location.href='https://jackcrouch3134-stack.github.io/viewer/static/viewer.html'">VIEWER</button>
+<button style="width:100%;margin:4px 0" onclick="location.href='https://jackcrouch3134-stack.github.io/viewer/static/cartoon.html'">CARTOON</button></div>
+
 <script>
-var V="https://jackcrouch3134-stack.github.io/viewer/static/";
-var PAGES={card:["🃏 CARD V3","V3.html"],gen:["🧭 GENERATOR V2","V2.html"],
-life:["🍐 LIFE EXP","index.html"],vindex:["🌍 VIEWER INDEX",V+"index.html"],
-viewer:["👁️ VIEWER",V+"viewer.html"],cartoon:["🎬 CARTOON",V+"cartoon.html"]};
-var count={MEM:1,DREAM:1,THOUGHT:1};
-function openTab(k){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.remove("sel")});
-document.getElementById("t_"+k).classList.add("sel");
-document.getElementById("title").textContent=PAGES[k][0];
-document.getElementById("frame").src=PAGES[k][1]}
-function gen(t,id){count[t]++;
-var s=t+"-PR001-"+("000"+count[t]).slice(-3)+"-L4-NW";
-document.getElementById(id).value=s;
-document.getElementById("log").textContent=s+" → next movement NW ●"}
-openTab("card");
+var BOX={w:400,h:400,l:300};
+var ITEMS={
+pearo:{name:'Pearo',w:272,h:320,l:220,color:'#7ED321',serial:'MEM-PR001-001',game:'LVL 4 / 1250 EXP'},
+potion:{name:'Pink potion',w:90,h:120,l:90,color:'#FF8FB3',serial:'POT-PINK-001',game:'HP+ heal, main'},
+key:{name:'Brass key',w:35,h:90,l:8,color:'#E8B84B',serial:'KEY-001',game:'Unlock'},
+pack:{name:'Backpack',w:200,h:240,l:120,color:'#1B2A4A',serial:'PACK-001',game:'Storage'},
+box:{name:'Box',w:400,h:400,l:300,color:'#8A8D91',serial:'BOX-001',game:'Container'}};
+function go(k){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('sel'));
+document.getElementById('p_'+k).classList.add('on');
+document.getElementById('b_'+k).classList.add('sel');}
+function ang(size,D){return (2*Math.atan(size/(2*D))*180/Math.PI).toFixed(2);}
+function calc(){var it=ITEMS[document.getElementById('item').value];
+var D=+document.getElementById('D').value,yaw=+document.getElementById('yaw').value;
+document.getElementById('dVal').textContent=D;document.getElementById('yVal').textContent=yaw;
+var effW=it.w*Math.cos(yaw*Math.PI/180)+it.l*Math.abs(Math.sin(yaw*Math.PI/180));
+var vol=it.w*it.h*it.l,boxVol=BOX.w*BOX.h*BOX.l;
+document.getElementById('out').innerHTML=
+'<table><tr><th>Measure</th><th>Value</th></tr>'+
+'<tr><td>Real W x H x L</td><td>'+it.w+' x '+it.h+' x '+it.l+' mm</td></tr>'+
+'<tr><td>Effective width at yaw</td><td>'+effW.toFixed(0)+' mm</td></tr>'+
+'<tr><td>Angular width / height</td><td>'+ang(effW,D)+' / '+ang(it.h,D)+' deg</td></tr>'+
+'<tr><td>Apparent size W.H/D2</td><td>'+(effW*it.h/(D*D)).toFixed(4)+'</td></tr>'+
+'<tr><td>Volume / % of box</td><td>'+(vol/1000).toFixed(0)+' cm3 / '+(100*vol/boxVol).toFixed(1)+'%</td></tr>'+
+'<tr><td>Box units W/H/L</td><td>'+(it.w/BOX.w).toFixed(2)+' / '+(it.h/BOX.h).toFixed(2)+' / '+(it.l/BOX.l).toFixed(2)+'</td></tr>'+
+'<tr><td>Color / serial / game</td><td>'+it.color+' / '+it.serial+' / '+it.game+'</td></tr></table>';
+draw(it,D,yaw);}
+function draw(it,D,yaw){var c=document.getElementById('cv'),x=c.getContext('2d');
+x.clearRect(0,0,700,420);x.strokeStyle='#30363d';
+for(var i=0;i<700;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,420);x.stroke();}
+var bx=430,scale=Math.min(1.2,500/D),bw=BOX.w*0.55*scale,bh=BOX.h*0.55*scale;
+x.strokeStyle='#e6edf3';x.lineWidth=3;x.strokeRect(bx,210-bh/2,bw,bh);
+x.fillStyle=it.color;var iw=it.w*0.55*scale,ih=it.h*0.55*scale;
+x.fillRect(bx+bw/2-iw/2,210-ih/2,iw,ih);
+x.fillStyle='#fff';x.beginPath();x.arc(90,210,16,0,7);x.fill();
+x.fillStyle='#000';x.beginPath();x.arc(98,210,7,0,7);x.fill();
+x.strokeStyle='#58a6ff';x.setLineDash([6,6]);
+x.beginPath();x.moveTo(90,210);x.lineTo(bx,210-bh/2);x.stroke();
+x.beginPath();x.moveTo(90,210);x.lineTo(bx,210+bh/2);x.stroke();
+x.beginPath();x.moveTo(90,210);x.lineTo(bx+bw/2,210);x.stroke();x.setLineDash([]);
+x.fillStyle='#e6edf3';x.font='16px Arial';
+x.fillText('EYE',65,180);x.fillText('BOX 400x400x300',bx,190-bh/2);
+x.fillText(it.name,bx+bw/2-30,235+ih/2);x.fillText('D='+D+'mm yaw='+yaw,230,400);}
+var rows='<table><tr><th>Item</th><th>W x H x L mm</th><th>% box</th><th>Serial</th></tr>';
+for(var k in ITEMS){var it=ITEMS[k];
+rows+='<tr><td>'+it.name+'</td><td>'+it.w+'x'+it.h+'x'+it.l+'</td><td>'+
+(100*it.w*it.h*it.l/(BOX.w*BOX.h*BOX.l)).toFixed(1)+'%</td><td>'+it.serial+'</td></tr>';}
+document.getElementById('insideTable').innerHTML=rows+'</table>';
+var rot=0,spin=true,ec=document.getElementById('earth'),ex=ec.getContext('2d');
+function drawEarth(){ex.clearRect(0,0,700,700);
+var g=ex.createRadialGradient(240,220,50,350,350,300);
+g.addColorStop(0,'#4db8ff');g.addColorStop(1,'#003a8c');
+ex.fillStyle=g;ex.beginPath();ex.arc(350,350,300,0,7);ex.fill();
+ex.save();ex.beginPath();ex.arc(350,350,300,0,7);ex.clip();ex.fillStyle='#2e7d32';
+for(var i=0;i<7;i++){var px=((i*180+rot)%900)-100;
+ex.beginPath();ex.ellipse(px,180+(i%3)*130,110,65,i,0,7);ex.fill();}
+ex.restore();if(spin)rot+=1;requestAnimationFrame(drawEarth);}
+drawEarth();
+var counts={MEM:1,DREAM:1,THOUGHT:1};
+function gen(){var t=document.getElementById('stype').value;counts[t]++;
+var s=t+'-PR001-'+String(counts[t]).padStart(3,'0')+'-L4-NW';
+document.getElementById('serialOut').textContent=s;
+document.getElementById('log').innerHTML+=s+'<br>';}
+go('box');calc();
 </script></body></html>
