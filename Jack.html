@@ -1,11 +1,12 @@
 <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JACK 3D</title>
+<title>JACK Tesseract Brain</title>
 <style>
 body{margin:0;background:#05070d;color:#fff;font-family:Arial;text-align:center}
 #top{padding:8px;background:#0a0f1c}
 select,button{padding:10px;margin:4px;border-radius:10px;border:1px solid #4A7BB5;background:#101827;color:#fff}
 #ai{background:#fff;color:#000;border-radius:12px;padding:8px;margin:6px}
-#view{width:100vw;height:520px;background:#0a1220}
+#chain{font-size:13px;line-height:1.65;padding:6px;text-align:left;display:inline-block}
+#view{width:100vw;height:500px;background:#05070d;touch-action:none}
 </style>
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
 </head><body>
@@ -14,76 +15,110 @@ select,button{padding:10px;margin:4px;border-radius:10px;border:1px solid #4A7BB
 <option value="blue">Blue Soul Suit - Flight</option>
 <option value="shadow">Shadow Suit - Leg-Work</option></select>
 <button onclick="gps()">GPS</button>
-<button onclick="hyperTarget=hyperTarget?0:1;aiSay(hyperTarget?'Hyperspace time jump':'Exit hyperspace')">Hyperspace</button>
-<button onclick="engineering=!engineering;aiSay(engineering?'Leg engineering inside tail':'Engineering hidden')">Engineering</button>
-<div id="ai">Loading 3D body...</div><small id="gpsOut">GPS uncharted, drag orbit</small></div>
+<button onclick="hyperspace()">Hyperspace</button>
+<button onclick="engineering=!engineering;if(engineering)gainMastery(3,'Memory engineering opened.');aiSay(engineering?'Leg engineering inside tail':'Engineering hidden')">Engineering</button>
+<button onclick="brainOn=!brainOn;if(brainOn)gainMastery(4,'Brain tesseract synced.');aiSay(brainOn?'Brain separate in tesseract, attached to universe atmosphere':'Brain tesseract hidden')">Brain</button><br>
+<label>Zoom</label> <input type="range" min="4" max="8" step="0.1" value="6" oninput="camZ=10-this.value">
+<div id="ai">Loading...</div><small id="gpsOut">GPS uncharted, drag orbit</small>
+<div id="chain"></div></div>
 <div id="view"></div>
 <script>
-var suit='blue',engineering=false,hyper=0,hyperTarget=0,t=0,legWork=0,rotY=0,drag=false,px=0,gpsPlace='uncharted';
+var suit='blue',engineering=false,brainOn=true,hyper=0,hyperTarget=0,t=0,rotY=0,drag=false,px=0,camZ=4,gpsPlace='uncharted',mastery=12;
 function aiSay(s){document.getElementById('ai').textContent='AI: '+s;
-document.getElementById('serial').textContent='JACK-001 '+(suit==='blue'?'BLUE-SUIT':'SHADOW-SUIT')}
+document.getElementById('serial').textContent='JACK-001 root 7-1 '+(suit==='blue'?'BLUE-SUIT':'SHADOW-SUIT')}
+// Numerological serial chain: every level digits sum to 1, zeros = depth
+var levels=[['Environment','ENV-100'],['Mind','MIND-010'],['Brain','BRAIN-001'],
+['Thought','THOUGHT-1000'],['Memory','MEMORY-10000'],['Dream','DREAM-100000'],
+['Sight','SIGHT-1000000'],['Body','BODY-1']];
+function linkColor(m){return m<15?'#888':m<35?'#4A7BB5':m<55?'#7b2cff':m<75?'#00e676':m<92?'#ffd700':'#ffffff'}
+function linkName(m){return m<15?'dormant':m<35?'linked learning':m<55?'thought/memory':m<75?'dream/sight synced':m<92?'mastery':'white unity'}
+function drawChain(){var c=linkColor(mastery);
+document.getElementById('chain').innerHTML=levels.map(function(l){
+return '<span style="color:'+c+';text-shadow:0 0 8px '+c+'">🔗</span> '+l[0]+' <small>JACK-001-'+l[1]+'</small>'}).join(' &nbsp; ')+
+'<br><b style="color:'+c+'">Mastery '+Math.floor(mastery)+'% '+linkName(mastery)+' | root 7-1 | all levels reduce to 1</b>'}
+function gainMastery(n,why){mastery=Math.min(100,mastery+n);drawChain();
+aiSay(why+' 🔗 mastery '+Math.floor(mastery)+'% '+linkName(mastery)+'. Environment-Mind-Brain-Thought-Memory-Dream-Sight-Body matched JACK-001.')}
 function gps(){navigator.geolocation.getCurrentPosition(function(p){
 gpsPlace=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);
-document.getElementById('gpsOut').textContent='GPS '+gpsPlace;aiSay('GPS locked '+gpsPlace)},
+document.getElementById('gpsOut').textContent='GPS '+gpsPlace;
+gainMastery(5,'GPS environment matched '+gpsPlace+'.')},
 function(){aiSay('GPS denied')},{enableHighAccuracy:true})}
-if(typeof THREE==='undefined'){aiSay('ERROR: Three.js CDN blocked. Check internet, reload.')}
-else{
-var view=document.getElementById('view');
-var scene=new THREE.Scene();scene.background=new THREE.Color(0x0a1220);
-var camera=new THREE.PerspectiveCamera(45,view.clientWidth/520,0.1,100);
-camera.position.set(0,0.2,6);camera.lookAt(0,0,0);
-var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(view.clientWidth,520);view.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,0.75));
-var light=new THREE.DirectionalLight(0xffffff,1.1);light.position.set(3,5,5);scene.add(light);
+function hyperspace(){hyperTarget=hyperTarget?0:1;
+if(hyperTarget)gainMastery(6,'Hyperspace thought/dream synced.');
+else aiSay('Exit hyperspace. 🔗 chain holds.')}
 
+var view=document.getElementById('view');
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x05070d);
+var camera=new THREE.PerspectiveCamera(45,view.clientWidth/500,0.1,100);
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(view.clientWidth,500);view.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.42));
+var light=new THREE.DirectionalLight(0xffffff,0.8);light.position.set(3,5,5);scene.add(light);
 var starPos=[];for(var i=0;i<600;i++)starPos.push((Math.random()-.5)*20,(Math.random()-.5)*12,-4-Math.random()*8);
 var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
 var stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xaac4ff,size:0.04}));scene.add(stars);
-var planet=new THREE.Mesh(new THREE.SphereGeometry(3.2,40,28),
-new THREE.MeshStandardMaterial({color:0x1a2f4a}));planet.position.set(0,-3.9,-1);scene.add(planet);
+var planet=new THREE.Mesh(new THREE.SphereGeometry(2.6,40,28),
+new THREE.MeshStandardMaterial({color:0x14263c,roughness:1}));
+planet.position.set(0,-4.35,-1.4);scene.add(planet);
+// Universe atmosphere ring
+var atmoRing=new THREE.Mesh(new THREE.TorusGeometry(2.55,.012,8,110),
+new THREE.MeshBasicMaterial({color:0x4A7BB5,transparent:true,opacity:0.85}));
+atmoRing.rotation.x=Math.PI/2.25;atmoRing.position.set(0,-1.82,-1.1);scene.add(atmoRing);
 
 var jack=new THREE.Group();scene.add(jack);
-var blueMat=new THREE.MeshStandardMaterial({color:0x4A7BB5,roughness:0.55});
-var blackMat=new THREE.MeshStandardMaterial({color:0x111118,roughness:0.45});
-function ball(r,mat,sx,sy,sz){var m=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),mat);
+var blueMat=new THREE.MeshStandardMaterial({color:0x35597f,roughness:0.6,transparent:true,opacity:0.88});
+var blackMat=new THREE.MeshStandardMaterial({color:0x0b0b10,roughness:0.5});
+function ball(r,mat,sx,sy,sz){var m=new THREE.Mesh(new THREE.SphereGeometry(r,36,26),mat);
 m.scale.set(sx||1,sy||1,sz||1);return m}
 function limb(r,len,mat){var g=new THREE.Group();
-var c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,24),mat);g.add(c);
+g.add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,24),mat));
 var a=ball(r,mat);a.position.y=len/2;g.add(a);
 var b=ball(r,mat);b.position.y=-len/2;g.add(b);return g}
-
-var hips=ball(.34,blueMat,1.05,.82,.78);hips.position.y=-.18;jack.add(hips);
-var torso=ball(.42,blueMat,.92,1.28,.72);torso.position.y=.34;jack.add(torso);
-var chest=ball(.40,blueMat,1.08,.78,.74);chest.position.y=.72;jack.add(chest);
-var head=ball(.27,blueMat,.88,1.08,.94);head.position.y=1.34;jack.add(head);
-var neck=limb(.13,.18,blueMat);neck.position.y=1.04;jack.add(neck);
-function arm(side){var g=new THREE.Group();g.position.set(side*.44,.78,0);
+function latheBody(tailEnd){
+ var pts=[[0.01,1.08],[0.16,1.06],[0.30,0.98],[0.42,0.82],[0.44,0.62],
+ [0.40,0.34],[0.37,0.05],[0.36,-0.22],[0.32,-0.48]];
+ if(tailEnd)pts.push([0.24,-0.82],[0.15,-1.14],[0.07,-1.42],[0.01,-1.62]);
+ else pts.push([0.30,-0.62],[0.01,-0.68]);
+ var m=new THREE.Mesh(new THREE.LatheGeometry(
+  pts.map(function(p){return new THREE.Vector2(p[0],p[1])}),44),blueMat);
+ m.scale.z=0.74;return m;
+}
+var blueBody=latheBody(true);jack.add(blueBody);
+var shadowBody=latheBody(false);shadowBody.material=blackMat;jack.add(shadowBody);
+var headMat=new THREE.MeshStandardMaterial({color:0x35597f,roughness:0.5,transparent:true,opacity:0.45});
+var head=ball(.27,headMat,.88,1.08,.94);head.position.y=1.36;jack.add(head); // head EMPTY, brain separate
+function arm(side){var g=new THREE.Group();g.position.set(side*.42,.80,0);
 var u=limb(.115,.42,blueMat);u.position.y=-.24;g.add(u);
-var f=limb(.095,.40,blueMat);f.position.y=-.70;g.add(f);
-var h=ball(.11,blueMat,.8,1.15,.45);h.position.y=-.98;g.add(h);
-g.rotation.z=side*.16;jack.add(g);return g}
+var f=limb(.09,.42,blueMat);f.position.y=-.72;g.add(f);
+var h=ball(.10,blueMat,.75,1.35,.4);h.position.y=-1.04;g.add(h);
+g.rotation.z=side*.15;jack.add(g);return g}
 var armL=arm(-1),armR=arm(1);
-var pts=[];for(var j=0;j<=20;j++){var v=j/20;pts.push(new THREE.Vector2(.34*(1-v*.92)+.015,-v*1.45))}
-var tail=new THREE.Mesh(new THREE.LatheGeometry(pts,32),blueMat);tail.position.y=-.28;jack.add(tail);
-function leg(side,mat){var g=new THREE.Group();g.position.set(side*.19,-.28,0);
-var th=limb(.145,.48,mat);th.position.y=-.27;g.add(th);
-var sh=limb(.115,.48,mat);sh.position.y=-.84;g.add(sh);
-var ft=ball(.13,mat,.85,.55,1.55);ft.position.set(0,-1.14,.08);g.add(ft);
+var smokeMat=new THREE.MeshBasicMaterial({color:0x35597f,transparent:true,opacity:0.16});
+var smoke=[];for(var q=0;q<22;q++){var sm=ball(.16+Math.random()*.18,smokeMat,1.4,.6,1);
+sm.position.set((Math.random()-.5)*.7,-.7-Math.random()*1.0,(Math.random()-.5)*.4);
+jack.add(sm);smoke.push(sm)}
+function leg(side,mat){var g=new THREE.Group();g.position.set(side*.19,-.48,0);
+var th=limb(.145,.44,mat);th.position.y=-.24;g.add(th);
+var sh=limb(.115,.44,mat);sh.position.y=-.76;g.add(sh);
+var ft=ball(.13,mat,.85,.55,1.55);ft.position.set(0,-1.04,.08);g.add(ft);
 jack.add(g);return g}
 var legL=leg(-1,blackMat),legR=leg(1,blackMat);
-var engMat=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.5});
+var engMat=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.45});
 var engL=leg(-1,engMat),engR=leg(1,engMat);
 var band=new THREE.Group();
 [[0x7b2cff,-.3,.82],[0x2266ff,0,.52],[0x00e676,.3,.22]].forEach(function(s){
 var seg=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.52,18),
-new THREE.MeshBasicMaterial({color:s[0]}));seg.position.set(s[1],s[2],.3);
+new THREE.MeshBasicMaterial({color:s[0]}));seg.position.set(s[1],s[2],.30);
 seg.rotation.z=.72;band.add(seg)});jack.add(band);
-var core=ball(.055,new THREE.MeshBasicMaterial({color:0xffffff}));
-core.position.set(0,.55,.31);jack.add(core);
+var core=ball(.05,new THREE.MeshBasicMaterial({color:0xffffff}));
+core.position.set(0,.55,.32);jack.add(core);
+var eyeMat=new THREE.MeshBasicMaterial({color:0xffffff});
+var eyeL=ball(.026,eyeMat,1.7,.55,.4);eyeL.position.set(-.10,1.40,.24);jack.add(eyeL);
+var eyeR=eyeL.clone();eyeR.position.x=.10;jack.add(eyeR);
 
-window.setSuit=function(n){suit=n;var mat=n==='blue'?blueMat:blackMat;
-[hips,torso,chest,head].forEach(function(p){p.material=mat});
-neck.traverse(function(o){if(o.isMesh)o.material=mat});
-[armL,armR].forEach(function(a){a.traverse(function(o){if(o.isMesh)o.material=mat})});
-tail.visible=n==='blue';legL.visible
+// BRAIN SEPARATE in tesseract holder, attached to universe atmosphere
+var brain=new THREE.Group();brain.position.set(1.28,1.52,0);brain.scale.setScalar(1.55);scene.add(brain);
+var brainMat=new THREE.MeshStandardMaterial({color:0x2f4f73,roughness:0.55,transparent:true,opacity:0.94});
+var gyriMat=new THREE.MeshStandardMaterial({color:0x4A7BB5,roughness:0.5});
+[-1,1].forEach(function(side){
+ var hemi=ball(.185,brainMat,.72,.82,1.05);hemi.position.x=side*.105
