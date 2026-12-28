@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jack Earth Drop v49</title>
+<title>Jack Earth Drop v51</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>body{margin:0;background:#040812;color:#dff;font-family:monospace;text-align:center}
@@ -20,75 +20,43 @@
 <video id="cam" autoplay playsinline muted></video>
 <div id="hud"></div>
 <script>
-// ===== V VARIABLES: EDIT HERE ONLY =====
 const V={
- jack:{name:"JACK",serial:"PLSS-JACK-0001-2612-3",pet:"STAR",petSpecies:"CAT",petEmoji:"🐱⭐",nhu:1.00,mood:"FREE",unlocked:false},
- star:{intuition:["mood","safe person","storm coming","home direction","close or space"],powers:["Aurora Gaze","Home .000 Sense","Purr Force Field","Star Drop","Night Watch","Desert Mirage Step"]},
- location:{name:"PHOENIX DESERT MIRAGE",lat:33.4484,lon:-112.074,homeName:"HOME .000",homeLat:33.4484,homeLon:-112.074,kmWalked:0,earthLoopKm:40075},
- life:{lifespan:79.3,educationYears:13,retirementMedian:106000},
- medical:{hr:72,bpSys:118,bpDia:78,breath:14,spo2:98,temp:36.8,bladder:500,csf:500,sleep:8,steps:8000},
- earth:{circumferenceKm:40075,atmKpa:101.325,oceanPct:71,landPct:29,populationUS:342300000},
- force:{U:178,D:158},
- weight:{W:3.85,pressure:1.26,limit:5},
- money:{m2:23.62,currency:2.50,coinQuarterCost:14.53,coinQuarterFace:25},
- college:{upfrontDay:59.34,scholarshipDay:0},
- traffic:{dotMph:3,signalCycle:90,gasMpg:25},
- aurora:{altKm:200,charge:"negative",brightness:7},
+ jack:{name:"JACK",serial:"PLSS-JACK-0001-2612-3",pet:"STAR",petEmoji:"🐱⭐",unlocked:false},
+ star:{intuition:["mood","safe person","storm coming","home direction","close or space"]},
+ location:{name:"PHOENIX DESERT MIRAGE",lat:33.4484,lon:-112.074,kmWalked:0,earthLoopKm:40075},
+ force:{U:178,D:158},weight:{W:3.85,pressure:1.26},
  sheetC:{bladder:10,brain:10,grid:10,gas:10,listen:10,ocean:10,tundra:10,sky:10,home:10,jack:10},
  log:[]
 };
-// ===== MODULES =====
 const Modules={};
-function module(name,fn){Modules[name]=fn}
+function module(n,f){Modules[n]=f}
 module("force",V=>({P:V.force.U-V.force.D,R:V.force.U/V.force.D}));
 module("weight",V=>({Wp:V.weight.W*V.weight.pressure}));
 module("sheetC",V=>({total:Object.values(V.sheetC).reduce((a,b)=>a+b,0)}));
 function runAll(){let o={};for(let n in Modules)o[n]=Modules[n](V);return o}
-function addLog(text){
- let entry=new Date().toLocaleString()+" "+text;
- V.log.push(entry);
- localStorage.setItem("jackLog",JSON.stringify(V.log));
- render();
-}
-function unlock(){
- V.jack.unlocked=true;
- addLog("UNLOCK JACK tapped");
-}
-let stream=null;
-async function cameraCheck(){
+function addLog(t){V.log.push(new Date().toLocaleString()+" "+t);localStorage.setItem("jackLog",JSON.stringify(V.log));render()}
+function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function unlock(){
  try{
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
-  cam.srcObject=stream;cam.style.display="block";
-  addLog("CAMERA CHECK started, face presence only, no iris stored");
- }catch(e){addLog("CAMERA CHECK blocked: "+e.name)}
-}
-function stopCamera(){
- if(stream)stream.getTracks().forEach(t=>t.stop());
- stream=null;cam.style.display="none";
- addLog("CAMERA stopped");
-}
-// ===== MAP =====
-let map=L.map('map').setView([V.location.lat,V.location.lon],5);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri Satellite'}).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png').addTo(map);
-let jack=L.marker([V.location.lat,V.location.lon]).addTo(map);
-let circle=L.circle([V.location.lat,V.location.lon],{radius:5000,color:'#6ff'}).addTo(map);
-let last=null;
-function render(){
- let o=runAll();
- hud.innerHTML=`<b>${V.location.name}</b><br>Lat ${V.location.lat.toFixed(4)} Lon ${V.location.lon.toFixed(4)}<br>Earth loop ${V.location.kmWalked.toFixed(1)} / ${V.location.earthLoopKm} km<br>${V.jack.serial} • Star 🐱⭐ CAT intuition ON • Unlocked ${V.jack.unlocked}<br>P ${o.force.P} R ${o.force.R.toFixed(3)} • Wp ${o.weight.Wp.toFixed(2)}s • SheetC ${o.sheetC.total}<br><small>${V.log.slice(-5).join("<br>")}</small>`;
-}
-function drop(lat,lon,name){
- let p=L.latLng(lat,lon);
- if(last)V.location.kmWalked+=last.distanceTo(p)/1000;
- last=p;
- V.location.name=name;V.location.lat=lat;V.location.lon=lon;
- jack.setLatLng(p).bindPopup('🚶 '+V.jack.name+' + '+V.jack.petEmoji+' '+V.jack.pet+' the CAT<br>'+name).openPopup();
- circle.setLatLng(p);map.flyTo(p,Math.max(map.getZoom(),7));
- render();
-}
-map.on('click',e=>drop(e.latlng.lat,e.latlng.lng,'JACK CHOICE DROP'));
-function locate(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>drop(p.coords.latitude,p.coords.longitude,'MY .000 PIN'))}
-try{V.log=JSON.parse(localStorage.getItem("jackLog")||"[]")}catch(e){}
-drop(V.location.lat,V.location.lon,V.location.name);
-</script></body></html>
+  if(!window.PublicKeyCredential)throw new Error("passkey not supported");
+  let saved=localStorage.getItem("jackPasskeyId");
+  let challenge=crypto.getRandomValues(new Uint8Array(32));
+  if(!saved){
+   let cred=await navigator.credentials.create({publicKey:{
+    challenge,rp:{name:"Jack Earth Drop",id:location.hostname},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"jack",displayName:"JACK"},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
+    timeout:60000
+   }});
+   localStorage.setItem("jackPasskeyId",b64(cred.rawId));
+   V.jack.unlocked=true;addLog("PASSKEY CREATED + UNLOCKED JACK");
+  }else{
+   await navigator.credentials.get({publicKey:{
+    challenge,rpId:location.hostname,userVerification:"required",timeout:60000,
+    allowCredentials:[{type:"public-key",id:unb64(saved)}]
+   }});
+   V.jack.unlocked=true;addLog("UNLOCKED JACK passkey OK");
+  }
+ }catch(e){V.jack.unlocked=false;addLog("UNLOCK FAILED: "+e.name+" "+e
