@@ -1,124 +1,114 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jack System File for Life Exp v1.3</title>
+<title>Jack System v2.0 Generator</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#020812;color:#d8ffe8;font-family:system-ui,Arial;overflow-x:hidden}
-header,footer{padding:18px}.logo{font-size:42px;font-weight:900;color:#8dff57;text-shadow:0 0 28px #00ff66}
-h1{margin:2px 0;color:#baffc9}h2{color:#7dff6a}
-main{display:grid;gap:14px;padding:14px;grid-template-columns:1.15fr 1fr 1fr}
+*{box-sizing:border-box}body{margin:0;background:#020812;color:#d8ffe8;font-family:system-ui,Arial}
+header,footer{padding:16px}.logo{font-size:38px;font-weight:900;color:#8dff57;text-shadow:0 0 26px #00ff66}
+h1{margin:2px 0;color:#baffc9}h2{color:#7dff6a;margin:10px 0}
+main{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px;padding:14px}
 .box{border:1px solid #00ffcc88;border-radius:16px;padding:16px;background:linear-gradient(160deg,#04192de8,#12062de8)}
-.tag{display:inline-block;border:1px solid #00ffcc88;border-radius:99px;padding:5px 10px;margin:3px;font-size:12px}
-.bar{height:12px;background:#101827;border-radius:99px;overflow:hidden;margin:6px 0}
-.bar i{display:block;height:100%;transition:width .8s;background:linear-gradient(90deg,#ff004c,#ff8a00,#ffee00,#00ff66,#00ccff,#aa00ff)}
-.quest{border:1px solid #ffffff2a;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
-.quest.done{opacity:.7;border-color:#7dff6a}
-.stat{display:grid;grid-template-columns:95px 1fr 36px;gap:8px;align-items:center}
-button{background:#062b1c;color:#8dff57;border:1px solid #00ff88;border-radius:10px;padding:11px;font-weight:800;cursor:pointer}
-button:active{transform:scale(.95);background:#00ff88;color:#000}
+button{background:#062b1c;color:#8dff57;border:1px solid #00ff88;border-radius:10px;padding:12px;font-weight:800;cursor:pointer;width:100%}
+button.sel,button:active{background:#00ff88;color:#000;transform:scale(.97)}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.bigExp{font-size:54px;font-weight:900;color:#8dff57;text-shadow:0 0 24px #00ff66}
-.levelUp{font-size:34px;font-weight:900;color:#ffee00;animation:pulse 1.2s infinite}
-pre{white-space:pre-wrap;font-size:11px;color:#9fffd0;max-height:160px;overflow:auto}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#062b1c;border:1px solid #00ff88;color:#8dff57;padding:14px 20px;border-radius:99px;font-weight:900;display:none;z-index:9}
-.jackWrap{position:relative;overflow:hidden;border-radius:14px;border:2px solid #00ffcc;box-shadow:0 0 35px #00ffcc88;animation:floaty 3s ease-in-out infinite}
-#jackImg{width:100%;display:block;animation:breathe 2.8s ease-in-out infinite,glowShift 5s linear infinite}
-.jackWrap:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,255,204,.12) 3px 4px);animation:scan 4s linear infinite}
-.jackWrap:after{content:"";position:absolute;left:0;right:0;height:70px;z-index:3;pointer-events:none;background:linear-gradient(transparent,rgba(0,255,204,.45),transparent);animation:sweep 2.6s linear infinite}
-.eye{position:absolute;z-index:4;font-size:28px;animation:blink 3.4s infinite}
-.spark{position:absolute;z-index:4;animation:rise 3s linear infinite}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-@keyframes glowShift{0%{filter:saturate(1.2)}50%{filter:saturate(1.7) hue-rotate(18deg)}100%{filter:saturate(1.2)}}
-@keyframes scan{to{background-position:0 120px}}
-@keyframes sweep{0%{top:-80px}100%{top:110%}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes pulse{50%{transform:scale(1.06)}}
-@keyframes rise{0%{transform:translateY(30px);opacity:0}30%{opacity:1}100%{transform:translateY(-130px);opacity:0}}
+.bar{height:12px;background:#101827;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff004c,#ffee00,#00ff66,#00ccff,#aa00ff)}
+.bigExp{font-size:48px;font-weight:900;color:#8dff57}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #00ffcc55;padding:6px;text-align:left}
+th{background:#062b1c;color:#8dff57}
+input,select{width:100%;background:#020812;color:#8dff57;border:1px solid #00ffcc66;border-radius:6px;padding:7px;font-weight:700}
+pre{white-space:pre-wrap;font-size:11px;color:#9fffd0;max-height:220px;overflow:auto}
+
+/* 3D GENERATOR STAGE */
+.stage{perspective:900px;height:430px;position:relative;overflow:hidden;border:2px solid #00ffcc;border-radius:16px;
+background:radial-gradient(circle at 50% 35%,#00ffcc44,transparent 45%),linear-gradient(#04192d,#12062d)}
+.floor{position:absolute;left:-20%;right:-20%;bottom:-40px;height:190px;transform:rotateX(68deg);
+background:repeating-linear-gradient(0deg,#00ffcc55 0 2px,transparent 2px 34px),
+repeating-linear-gradient(90deg,#00ffcc55 0 2px,transparent 2px 34px)}
+.card3d{position:absolute;left:50%;top:42%;width:62%;transform-style:preserve-3d;
+transform:translate(-50%,-50%) rotateY(-18deg) rotateX(4deg);transition:transform .35s}
+.card3d img{width:100%;display:block;border-radius:14px;border:2px solid #00ffcc;box-shadow:0 25px 50px #000,0 0 35px #00ffcc}
+.shadow{position:absolute;left:50%;bottom:52px;width:55%;height:34px;transform:translateX(-50%);
+background:radial-gradient(ellipse,#000c,transparent 70%);border-radius:50%}
+.ring{position:absolute;left:50%;bottom:58px;width:68%;height:54px;transform:translateX(-50%) rotateX(68deg);
+border:3px solid #8dff57;border-radius:50%;box-shadow:0 0 24px #00ff66;animation:pulse 1.6s infinite}
+.pos{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#8dff57}
+@keyframes pulse{50%{transform:translateX(-50%) rotateX(68deg) scale(1.08)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#062b1c;border:1px solid #00ff88;
+color:#8dff57;padding:13px 18px;border-radius:99px;font-weight:900;display:none;z-index:9}
 @media(max-width:900px){main{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="logo">JACK SYSTEM FILE 🍐</div><h1>LIFE EXP v1.3</h1>
-<div>PEARO QUESTS • LEVEL UP • <b>Follow the light!</b></div>
-<span class="tag">JACK • LIFE EXP MODE</span><span class="tag">TYPE: HOLOGRAMETTE</span>
-<span class="tag">MISSION: 05</span><span class="tag">MAP: OPEN • IN PROGRESS ✓</span></header>
+
+<header><div class="logo">JACK SYSTEM FILE 🍐</div><h1>GENERATOR v2.0 • 3D</h1>
+<div>PEARO QUESTS • Follow the light!</div></header>
+
 <main>
 <section class="box">
-<div class="jackWrap" onclick="act('JACK')">
-<img id="jackImg" src="received_1604267095080499.jpeg" alt="Jack System File for Life Exp">
-<span class="eye" style="top:12%;right:14%">👁️</span>
-<span class="spark" style="left:12%;bottom:12%">✨</span>
-<span class="spark" style="left:48%;bottom:8%;animation-delay:1s">🍐</span>
-<span class="spark" style="right:16%;bottom:16%;animation-delay:2s">✨</span></div>
-<h2>JACK • LIVE</h2><div>REAL FORM • ADULT UPGRADE • TAP JACK</div><div id="jackState"></div>
-<div class="tools">
-<button onclick="act('LOCATE')">🧭<br>LOCATE</button><button onclick="act('PING')">📍<br>PING</button>
-<button onclick="act('PATH')">👣<br>PATH</button><button onclick="act('CANDLE')">🕯️<br>CANDLE</button>
-<button onclick="act('ZOOM')">🗺️<br>ZOOM</button><button onclick="act('TOKEN')">🍐<br>TOKEN</button>
-<button onclick="act('KEY')">🔑<br>KEY</button><button onclick="act('UPGRADE')">✨<br>UPGRADE</button>
-</div><div id="actionText">Jack is live. Tap a tool.</div></section>
+<div class="stage" id="stage">
+<div class="pos"><span id="posText">X 3.17 • Y 7.42 • NW</span><span>GEN-05 👁️</span></div>
+<div class="floor"></div><div class="shadow"></div><div class="ring"></div>
+<div class="card3d" id="card3d"><img src="received_1604267095080499.jpeg" alt="Jack 3D"></div>
+</div>
+<h2>JACK • GENERATOR POSITION</h2><div id="jackState"></div>
+<label>Rotate Y <input type="range" min="-60" max="60" value="-18" oninput="rotateJack(this.value)"></label>
+<label>Move X <input type="range" min="20" max="80" value="50" oninput="moveJack(this.value)"></label>
+<div class="tools" id="tools"></div>
+<div id="screen"><h2>Select a button</h2>Next system opens here.</div>
+</section>
 
-<section class="box"><h2>LIVE POSITION</h2><div id="position"></div>
-<h2>DEITY BUILD PART GAINED 👁️</h2><div>EYE_HORIZON<br>TYPE: WATCH + LINK<br>STATUS: ACTIVE ✓<br><b>+600 EXP</b></div>
-<h2>PEARO QUESTS</h2><small>INTERLOCKING • ONE ACTION ECHOES • CLICK</small><div id="quests"></div>
-<h2>MISSION MAP</h2><div id="map">🍐 YOU ARE HERE ┄┄ ● ┄┄ ● ┄┄ 🟣 JACK<br>PEARO GROUP PATH • JACK SIDE QUEST • IMPACT LINK</div>
-<h2>CHECKLIST</h2><div>✓ REAL SKIN ON ✓ HAIR + CLOTH REAL<br>✓ CANDLE LIT ✓ MAP SEEN<br>✓ QUEST LINK SEEN ✓ JACK IMPACT TRACKED</div></section>
+<section class="box">
+<h2>INPUT • SPREADSHEET</h2>
+<table><tr><th>Cell</th><th>Field</th><th>Value</th></tr>
+<tr><td>A1</td><td>Name</td><td><input id="f_name" value="JACK"></td></tr>
+<tr><td>A2</td><td>Level</td><td><input id="f_level" type="number" value="4"></td></tr>
+<tr><td>A3</td><td>EXP</td><td><input id="f_exp" type="number" value="1250"></td></tr>
+<tr><td>A4</td><td>EXP Next</td><td><input id="f_next" type="number" value="2000"></td></tr>
+<tr><td>A5</td><td>Zone</td><td><input id="f_zone" value="OLD CAVE • ZONE 03"></td></tr>
+<tr><td>A6</td><td>Lat / X</td><td><input id="f_lat" type="number" step="0.01" value="3.17"></td></tr>
+<tr><td>A7</td><td>Lon / Y</td><td><input id="f_lon" type="number" step="0.01" value="7.42"></td></tr>
+<tr><td>A8</td><td>Heading</td><td><select id="f_head"><option>NW</option><option>N</option><option>NE</option><option>E</option><option>SE</option><option>S</option><option>SW</option><option>W</option></select></td></tr>
+<tr><td>A9</td><td>Impact %</td><td><input id="f_impact" type="number" value="52"></td></tr>
+</table>
+<h2>STATS SHEET</h2><table id="statSheet"></table>
+<br><button onclick="applySheet()">▶ APPLY SPREADSHEET TO JACK</button>
+</section>
 
-<section class="box"><h2>LIFE EXP GAINED 🍐</h2><div class="bigExp" id="expGain">+1250 EXP</div>
-<div class="levelUp" id="levelText"></div><div class="bar"><i id="expBar"></i></div><div id="expDetail"></div>
-<div>Quest Complete <b>+250 EXP</b><br>Group Impact <b>+400 EXP</b><br>Deity Build Part <b>+600 EXP</b><br><b>TOTAL INSERTED +1250 EXP</b></div>
-<h2>STATS • LIFE EXP</h2><div id="stats"></div>
-<h2>GROUP IMPACT</h2><div>🍐 PEARO → 👥 GROUP + JACK<br>EVERY ACTION ECHOES <b id="impact"></b></div>
-<h2>AUTO LOG • MEASURING ITSELF</h2><pre id="log"></pre>
-<button onclick="claimAll()">CLAIM ALL EXP +1250</button>
-<button onclick="resetLifeExp()">RESET</button></section>
+<section class="box">
+<h2>LIFE EXP 🍐</h2><div class="bigExp" id="expGain">+1250 EXP</div>
+<div id="levelText" style="font-size:30px;font-weight:900;color:#ffee00"></div>
+<div class="bar"><i id="expBar"></i></div><div id="expDetail"></div>
+<div>Quest +250 • Group +400 • Deity +600 = <b>1250</b></div>
+
+<h2>SERIAL SYSTEMS</h2>
+<table><tr><th>System</th><th>Serial</th><th></th></tr>
+<tr><td>🧠 MEMORY</td><td id="serMem">-</td><td><button onclick="genSerial('MEM')">GEN</button></td></tr>
+<tr><td>🌙 DREAM</td><td id="serDream">-</td><td><button onclick="genSerial('DREAM')">GEN</button></td></tr>
+<tr><td>💭 THOUGHT</td><td id="serThought">-</td><td><button onclick="genSerial('THOUGHT')">GEN</button></td></tr>
+</table>
+<input id="note" placeholder="Type memory / dream / thought here">
+<br><br><button onclick="saveNote()">SAVE NOTE + SERIAL</button>
+
+<h2>NEXT MOVEMENT • LOGISTICS</h2>
+<div id="nextMove">Generate a serial, then move.</div>
+<div class="tools" style="grid-template-columns:repeat(3,1fr)">
+<button onclick="moveDir('NW')">↖ NW</button><button onclick="moveDir('N')">↑ N</button><button onclick="moveDir('NE')">↗ NE</button>
+<button onclick="moveDir('W')">← W</button><button onclick="moveDir('STAY')">● STAY</button><button onclick="moveDir('E')">→ E</button>
+<button onclick="moveDir('SW')">↙ SW</button><button onclick="moveDir('S')">↓ S</button><button onclick="moveDir('SE')">↘ SE</button>
+</div>
+<h2>MOVEMENT LOG</h2><pre id="log"></pre>
+<button onclick="resetAll()">RESET v2.0</button>
+</section>
 </main>
-<footer><b>STARTER GUY v1.3 LIVE JACK</b> • PEAR • KEY • GO 🍐🔑</footer>
+<footer><b>STARTER GUY v2.0 GENERATOR</b> • PEAR • KEY • GO 🍐🔑</footer>
 <div id="toast"></div>
+
 <script>
-var DEFAULT={level:4,exp:1250,expNext:2000,totalExp:1250,impact:52,zoom:1,candle:true,keys:1,tokens:1,claimed:false,
-position:{id:"PR-001-PEAR-003",zone:"OLD CAVE • ZONE 03",lat:3.17,lon:7.42,heading:"NW"},
-stats:{STYLE:82,DANCE:74,SPEED:68,MEMORY:88,CHARM:90,FOCUS:79,"GROUP LINK":74,SIGNAL:97},
-jack:{stage:2,emoji:"😄",visible:.55,upgrades:["EYE_HORIZON"]},
-quests:[
-{id:"Q.PRIM.PEARO.001",title:"FOLLOW THE LIGHT",sub:"Pearo group • Story Path",exp:250,progress:.6,done:false},
-{id:"Q.PRIM.CRE.001",title:"HOLD THE GROUP PATH",sub:"Pearo's Group • Shared 52%",exp:400,progress:.52,done:false},
-{id:"Q.SIDE.JACK.001",title:"JACK UPGRADE • SIDE QUEST",sub:"Real Form • Seen • Direct Impact",exp:600,progress:.8,done:false,jack:true}],log:[]};
-function clone(o){return JSON.parse(JSON.stringify(o))}
-var S;try{S=JSON.parse(localStorage.getItem("jackLifeExpV13"))||clone(DEFAULT)}catch(e){S=clone(DEFAULT)}
-function $(id){return document.getElementById(id)}
-function save(){try{localStorage.setItem("jackLifeExpV13",JSON.stringify(S))}catch(e){}}
-function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(function(){$("toast").style.display="none"},1900)}
-function measure(e,v){S.log.push(new Date().toLocaleTimeString()+" "+e+" "+v+" | LVL "+S.level+" EXP "+S.exp);S.log=S.log.slice(-30);save()}
-function gainExp(a,src){S.exp+=a;S.totalExp+=a;$("expGain").textContent="+"+a+" EXP";
-while(S.exp>=S.expNext){S.exp-=S.expNext;S.level++;S.expNext=Math.round(S.expNext*1.5);
-for(var k in S.stats)S.stats[k]=Math.min(99,S.stats[k]+2);S.jack.stage++;toast("⬆ LEVEL UP "+S.level)}
-measure(src,a);save();render()}
-function claimAll(){if(S.claimed){toast("1250 EXP already inserted ✓");return}
-S.claimed=true;S.quests.forEach(function(q){q.done=true;q.progress=1});S.impact+=10;toast("🍐 +1250 EXP CLAIMED");gainExp(0,"CLAIM_1250")}
-function act(a){var msg="",exp=10;
-if(a=="JACK"){msg="😄 Jack live • EYE_HORIZON watching";exp=30}
-if(a=="LOCATE"){S.position.lat=+(S.position.lat+.01).toFixed(2);msg="🧭 "+S.position.zone}
-if(a=="PING"){S.stats.SIGNAL=Math.min(99,S.stats.SIGNAL+1);msg="📍 Ping sent to Jack";exp=15}
-if(a=="PATH"){msg="👣 🍐 → ● → ● → 🟣 JACK";$("map").textContent=msg}
-if(a=="CANDLE"){S.candle=!S.candle;msg=S.candle?"🕯️ Candle lit":"🕯️ Candle out";exp=20}
-if(a=="ZOOM"){S.zoom=S.zoom>=2?1:1.35;$("jackImg").style.width=(S.zoom*100)+"%";msg="🗺️ Zoom x"+S.zoom}
-if(a=="TOKEN"){S.tokens++;msg="🍐 Token +1 = "+S.tokens;exp=25}
-if(a=="KEY"){S.keys++;msg="🔑 Key +1 = "+S.keys;exp=25}
-if(a=="UPGRADE"){S.jack.visible=Math.min(1,S.jack.visible+.1);S.stats["GROUP LINK"]=Math.min(99,S.stats["GROUP LINK"]+2);msg="✨ Jack upgraded";exp=50}
-$("actionText").textContent=msg;toast(msg);gainExp(exp,a)}
-function completeQuest(id){var q=null;S.quests.forEach(function(x){if(x.id==id)q=x});
-if(!q||q.done){toast("Already complete ✓");return}q.done=true;q.progress=1;
-if(q.jack){S.impact+=10;S.jack.visible=Math.min(1,S.jack.visible+.2)}toast("✓ +"+q.exp+" EXP");gainExp(q.exp,id)}
-function render(){$("levelText").textContent="⬆ LEVEL "+S.level+" ⬆";
-$("expBar").style.width=(S.exp/S.expNext*100)+"%";
-$("expDetail").innerHTML="LVL "+S.level+" • "+S.exp+" / "+S.expNext+" EXP<br>Total Life Exp "+S.totalExp;
-$("position").innerHTML="ID: "+S.position.id+"<br>"+S.position.zone+"<br>LAT "+S.position.lat+" • LON "+S.position.lon+"<br>HEADING: "+S.position.heading+" 🧭";
-$("jackState").innerHTML=S.jack.emoji+" Stage "+S.jack.stage+" • Visible "+Math.round(S.jack.visible*100)+"%<br>Upgrades: "+S.jack.upgrades.join(", ")+"<br>🍐 "+S.tokens+" • 🔑 "+S.keys;
-$("impact").textContent="+"+S.impact+"%";
-$("quests").innerHTML=S.quests.map(function(q){return '<div class="quest '+(q.done?"done":"")+'" onclick="completeQuest(\''+q.id+'\')"><b>'+q.id+'</b> '+(q.done?"✓ COMPLETE":"IN PROGRESS")+'<br>'+q.title+'<br><small>'+q.sub+' • +'+q.exp+' EXP</small><div class="bar"><i style="width:'+(q.progress*100)+'%"></i></div></div>'}).join("");
-$("stats").innerHTML=Object.keys(S.stats).map(function(k){var v=S.stats[k];return '<div class="stat"><span>'+k+'</span><div class="bar"><i style="width:'+v+'%"></i></div><b>'+v+'</b></div>'}).join("");
-$("log").textContent=S.log.slice(-8).join("\n")}
-function resetLifeExp(){S=clone(DEFAULT);save();render();toast("Reset: 1250 EXP inserted")}
-setInterval(function(){S.position.lat=+(S.position.lat+.01).toFixed(2);measure("AUTO_MEASURE","signal "+S.stats.SIGNAL);render()},8000);
-render();measure("EXP_INSERTED_1250",1250);render();
-</script></body></html>
+var SCREENS={
+LOCATE:["🧭","LOCATE","Generator position locked to Jack. X/Y from spreadsheet.",10],
+PING:["📍","PING","Signal 97 sent. Group echoes +52%.",15],
+PATH:["👣","PATH","🍐 YOU → ● → ● → 🟣 JACK",10],
+CANDLE:["🕯️","CANDLE","Lit ✓ Follow the light to next movement.",20],
+ZOOM:["🗺️","ZOOM","Mission 05 map open, in progress.",10],
+TOKEN:["🍐","TOKEN","Pear token +1 collected.",25],
+KEY:["🔑","KEY","Key +1.
