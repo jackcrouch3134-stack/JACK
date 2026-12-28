@@ -4,58 +4,59 @@
 <title>Subtext Search</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0e12;color:#e6edf3;font-family:system-ui,Arial}
-header{padding:14px}h1{margin:0;font-size:22px}.sub{color:#8b949e;font-size:14px}
-canvas{width:calc(100% - 28px);margin:0 14px;background:#010409;border:1px solid #30363d;border-radius:12px;touch-action:none;cursor:crosshair}
-#subtext{margin:14px;border:1px solid #30363d;border-radius:12px;padding:14px;background:#0d1117;min-height:150px}
-.tag{color:#58a6ff;font-size:12px;letter-spacing:2px}
-.big{font-size:20px;font-weight:800}.pink{color:#ff8fb3}.holo{color:#7ee7ff}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-td{border-top:1px solid #30363d;padding:6px}
+header{padding:14px}h1{margin:0;font-size:22px}.sub{color:#8b949e}
+#scene{position:relative;height:480px;margin:0 14px;border:1px solid #30363d;border-radius:12px;background:#010409;overflow:hidden}
+.obj{position:absolute;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:8px;cursor:pointer;opacity:.75}
+.obj.on{opacity:1;box-shadow:0 0 35px currentColor;border-color:#fff}
+#pearo{left:4%;top:28%;width:150px;height:150px;color:#7ee7ff;background:#7ee7ff33}
+#potion{left:42%;top:58%;width:105px;height:105px;color:#ff8fb3;background:#ff8fb333}
+#box{right:4%;top:18%;width:150px;height:150px;color:#e6edf3;background:#ffffff22;border-radius:18px}
+#earth{left:40%;top:5%;width:95px;height:95px;color:#4db8ff;background:#4db8ff33}
+#key{right:12%;bottom:5%;width:80px;height:80px;color:#e8b84b;background:#e8b84b33}
+.line{position:absolute;height:1px;background:#58a6ff55;transform-origin:left}
+#subtext{margin:14px;border:1px solid #30363d;border-radius:12px;padding:14px;background:#0d1117;min-height:170px}
+.tag{color:#58a6ff;font-size:12px;letter-spacing:2px}.big{font-size:22px;font-weight:800}
+td{border-top:1px solid #30363d;padding:7px}table{width:100%;border-collapse:collapse}
 </style></head><body>
 <header><h1>SUBTEXT SEARCH</h1>
-<div class="sub">Move cursor / finger over reality. Subtext and infrastructure highlight. No search box.</div></header>
-<canvas id="cv" width="700" height="520"></canvas>
+<div class="sub">Tap / move over reality. Subtext and infrastructure highlight. No search box.</div></header>
+
+<div id="scene">
+<div class="obj" id="earth" onclick="pick('earth')">EARTH</div>
+<div class="obj" id="pearo" onclick="pick('pearo')">PEARO<br>cochlea</div>
+<div class="obj" id="box" onclick="pick('box')">BOX</div>
+<div class="obj" id="potion" onclick="pick('potion')">PINK<br>POTION</div>
+<div class="obj" id="key" onclick="pick('key')">KEY</div>
+</div>
+
 <div id="subtext"><div class="tag">SUBTEXT</div>
-<div class="big">Move over an object</div></div>
+<div class="big">Tap an object</div></div>
 
 <script>
-var objs=[
-{id:'PEARO',x:150,y:250,r:95,color:'#7ee7ff',cls:'holo',
- sub:'Translucent holographic explorer. Not pear colored. No scar.',
- infra:'Cochlea antenna spiral inside head > tuning > index > rank',
- meas:'W272 H320 L220 mm | LVL4 1250 EXP | MEM-PR001-001 | 2400 Hz | girth medium | 7.3 TWU | pressure high'},
-{id:'PINK POTION',x:360,y:330,r:62,color:'#ff8fb3',cls:'pink',
- sub:'Main potion. Cute as possible. Heal.',
- infra:'Bottle > cork > pear charm > HP channel',
- meas:'W90 H120 L90 mm | POT-PINK-001 | HP+ | fizz girth small | 2.1 TWU | pressure low'},
-{id:'BOX',x:540,y:220,r:105,color:'#e6edf3',cls:'',
- sub:'Container. Measures everything inside it.',
- infra:'Eye cone > W/H/L > angular size > volume % > serial',
- meas:'W400 H400 L300 mm | BOX-001 | D500 mm | theta 43.6 deg'},
-{id:'EARTH',x:360,y:120,r:58,color:'#4db8ff',cls:'',
- sub:'Reality object. Location layer.',
- infra:'Lat/long grid > marker > episode location',
- meas:'R6371 km | rotation live | marker index'},
-{id:'KEY',x:540,y:410,r:45,color:'#e8b84b',cls:'',
- sub:'Brass key. Unlock channel.',
- infra:'Key > lock > episode gate',
- meas:'W35 H90 L8 mm | KEY-001 | 5200 Hz click | girth thin'}];
-var cv=document.getElementById('cv'),x=cv.getContext('2d'),cur={x:-99,y:-99},active=null;
-function draw(){x.clearRect(0,0,700,520);
-x.strokeStyle='#ffffff14';for(var i=0;i<700;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,520);x.stroke();}
-for(var j=0;j<520;j+=50){x.beginPath();x.moveTo(0,j);x.lineTo(700,j);x.stroke();}
-/* infrastructure lines between objects */
-x.strokeStyle=active?'#58a6ff88':'#30363d';x.setLineDash([5,6]);
-for(var a=0;a<objs.length;a++)for(var b=a+1;b<objs.length;b++){
-x.beginPath();x.moveTo(objs[a].x,objs[a].y);x.lineTo(objs[b].x,objs[b].y);x.stroke();}
-x.setLineDash([]);
-objs.forEach(function(o){var on=active===o;
-var g=x.createRadialGradient(o.x-o.r/3,o.y-o.r/3,5,o.x,o.y,o.r);
-g.addColorStop(0,o.color);g.addColorStop(1,'transparent');
-x.globalAlpha=on?0.95:0.55;x.fillStyle=g;
-x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();x.globalAlpha=1;
-x.strokeStyle=on?'#fff':o.color;x.lineWidth=on?4:2;
-x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.stroke();
-if(o.id==='PEARO'){x.strokeStyle='#b388ff';x.lineWidth=3;x.beginPath();
-for(var t=0;t<12;t+=0.2){var rr=4+t*3.2,px=o.x+Math.cos(t)*rr,py=o.y-35+Math.sin(t)*rr;
-t
+var D={
+pearo:['PEARO','Translucent holographic explorer. Not pear colored. No scar.',
+'Cochlea antenna spiral inside head > tuning > index > rank > episode output',
+'W272 H320 L220 mm | LVL4 1250 EXP | MEM-PR001-001 | 2400 Hz | sound girth medium | thought weight 7.3 TWU | pressure high'],
+potion:['PINK POTION','Main potion. Cute as possible. Heal.',
+'Bottle > cork > pear charm > HP channel',
+'W90 H120 L90 mm | POT-PINK-001 | HP+ | fizz girth small | 2.1 TWU | pressure low'],
+box:['BOX','Container. Measures everything inside it.',
+'Eye cone > W/H/L > angular size > volume percent > serial',
+'W400 H400 L300 mm | BOX-001 | eye D500 mm | theta 43.6 deg'],
+earth:['EARTH','Reality object. Location layer.',
+'Lat/long grid > marker > episode location',
+'R6371 km | rotation live | marker index'],
+key:['KEY','Brass key. Unlock channel.',
+'Key > lock > episode gate',
+'W35 H90 L8 mm | KEY-001 | click 5200 Hz | girth thin']};
+function pick(k){
+document.querySelectorAll('.obj').forEach(function(e){e.classList.remove('on')});
+document.getElementById(k).classList.add('on');
+var d=D[k];
+document.getElementById('subtext').innerHTML=
+'<div class="tag">SUBTEXT / INFRASTRUCTURE HIGHLIGHTED</div>'+
+'<div class="big">'+d[0]+'</div><div>'+d[1]+'</div>'+
+'<table><tr><td>Infrastructure</td><td>'+d[2]+'</td></tr>'+
+'<tr><td>Measurements</td><td>'+d[3]+'</td></tr></table>';}
+pick('pearo');
+</script></body></html>
