@@ -1,0 +1,63 @@
+<!-- Pearo-Mind-Framework.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pearo Mind Framework</title>
+<style>
+body{margin:0;font-family:system-ui;background:#eef6ff;color:#123}
+header{padding:16px;text-align:center}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;max-width:1100px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 30px #0002}
+canvas{width:100%;height:320px;background:linear-gradient(#dff4ff,#fff);border-radius:16px}
+button{padding:10px 14px;border:0;border-radius:999px;background:#7dd3fc;cursor:pointer;font-weight:700;margin:4px}
+button.active{background:#f9a8d4}
+input[type=range]{width:100%}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.col{height:140px;background:#e0f2fe;border-radius:12px;position:relative;overflow:hidden;cursor:pointer}
+.fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(#f9a8d4,#818cf8)}
+pre{white-space:pre-wrap;background:#0f172a;color:#a5f3fc;padding:12px;border-radius:12px;min-height:120px}
+</style>
+</head>
+<body>
+<header>
+<h1>🍐 Pearo Mind Framework</h1>
+<p>Potentialized thought. Goal: to be heard or to hear.</p>
+<button id="heard" class="active">TO BE HEARD</button>
+<button id="hear">TO HEAR</button>
+</header>
+<main>
+<section class="card">
+<h2>Depthed Mind</h2>
+<canvas id="c" width="600" height="400"></canvas>
+<label>Depth: <span id="depthName">Regular Mind</span></label>
+<input id="depth" type="range" min="0" max="3" step="1" value="0">
+<label>Gel Pulley Thinning: thick to super finite</label>
+<input id="gel" type="range" min="1" max="100" value="20">
+<label>Retinal Fixation Growth</label>
+<input id="retina" type="range" min="0" max="100" value="40">
+</section>
+<section class="card">
+<h2>Potentialized Thought</h2>
+<div class="grid" id="cols"></div>
+<p>Click a column to potentialize gel in that place value.</p>
+<h2>Shape Charge Score</h2>
+<p>Internal only. Not projectable.</p>
+<button onclick="score('picture',3)">🖼 Picture +3</button>
+<button onclick="score('emoji',5)">😊 Emoji +5</button>
+<button onclick="score('onomatopoeia',2)">💥 POP +2</button>
+<p>Reaction Force Score: <b id="score">0</b></p>
+<h2>Serial Log</h2>
+<pre id="log"></pre>
+</section>
+</main>
+<script>
+const layers=["Regular Mind","Mind's Mind","Deep Seeker Mind","Mind Core Fixation"];
+const places=[1000,100,10,1];
+const labels=["1000s SERIAL","100s WEIGHT","10s EARSHOT","1s POTENTIAL"];
+let potential=[20,35,50,15],goal="TO BE HEARD",total=0,serial=1;
+const $=id=>document.getElementById(id),ctx=$("c").getContext("2d");
+function log(x){$("log").textContent="#"+String(serial++).padStart(3,"0")+" "+x+"\n"+$("log").textContent}
+function setGoal(g){goal=g;$("heard").classList.toggle("
