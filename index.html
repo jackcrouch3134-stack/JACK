@@ -1,10 +1,10 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jack Earth Drop v48</title>
+<title>Jack Earth Drop v49</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>body{margin:0;background:#040812;color:#dff;font-family:monospace;text-align:center}
-#map{height:58vh;width:100%}button{margin:4px;padding:11px;border-radius:18px;border:1px solid #6ff;background:#102a3a;color:#dff}
-#hud{padding:9px;font-size:14px;line-height:1.6}</style></head><body>
+#map{height:52vh;width:100%}button{margin:4px;padding:11px;border-radius:18px;border:1px solid #6ff;background:#102a3a;color:#dff}
+#hud{padding:9px;font-size:14px;line-height:1.6}video{width:160px;border-radius:14px;display:none;margin:6px auto}</style></head><body>
 <div id="map"></div>
 <div>
 <button onclick="drop(33.4484,-112.074,'PHOENIX DESERT MIRAGE')">🌵 DESERT</button>
@@ -12,14 +12,18 @@
 <button onclick="drop(33.33,-111.94,'COLLEGE UPFRONT')">🎓 COLLEGE</button>
 <button onclick="drop(40.71,-74,'TRAFFIC MPI')">🚦 TRAFFIC</button>
 <button onclick="drop(0,-160,'PACIFIC OCEAN')">🌊 OCEAN</button>
-<button onclick="locate()">📍 MY .000</button>
+<button onclick="locate()">📍 MY .000</button><br>
+<button onclick="unlock()">🔓 UNLOCK JACK</button>
+<button onclick="cameraCheck()">👁 CAMERA CHECK</button>
+<button onclick="stopCamera()">⏹ STOP CAMERA</button>
 </div>
+<video id="cam" autoplay playsinline muted></video>
 <div id="hud"></div>
 <script>
 // ===== V VARIABLES: EDIT HERE ONLY =====
 const V={
- const V={
- jack:{name:"JACK",serial:"PLSS-JACK-0001-2612-3",pet:"star",petSpecies:"CAT",petEmoji:"🐱",nhu:1.00,mood:"FREE"},
+ jack:{name:"JACK",serial:"PLSS-JACK-0001-2612-3",pet:"STAR",petSpecies:"CAT",petEmoji:"🐱⭐",nhu:1.00,mood:"FREE",unlocked:false},
+ star:{intuition:["mood","safe person","storm coming","home direction","close or space"],powers:["Aurora Gaze","Home .000 Sense","Purr Force Field","Star Drop","Night Watch","Desert Mirage Step"]},
  location:{name:"PHOENIX DESERT MIRAGE",lat:33.4484,lon:-112.074,homeName:"HOME .000",homeLat:33.4484,homeLon:-112.074,kmWalked:0,earthLoopKm:40075},
  life:{lifespan:79.3,educationYears:13,retirementMedian:106000},
  medical:{hr:72,bpSys:118,bpDia:78,breath:14,spo2:98,temp:36.8,bladder:500,csf:500,sleep:8,steps:8000},
@@ -30,7 +34,8 @@ const V={
  college:{upfrontDay:59.34,scholarshipDay:0},
  traffic:{dotMph:3,signalCycle:90,gasMpg:25},
  aurora:{altKm:200,charge:"negative",brightness:7},
- sheetC:{bladder:10,brain:10,grid:10,gas:10,listen:10,ocean:10,tundra:10,sky:10,home:10,jack:10}
+ sheetC:{bladder:10,brain:10,grid:10,gas:10,listen:10,ocean:10,tundra:10,sky:10,home:10,jack:10},
+ log:[]
 };
 // ===== MODULES =====
 const Modules={};
@@ -39,6 +44,29 @@ module("force",V=>({P:V.force.U-V.force.D,R:V.force.U/V.force.D}));
 module("weight",V=>({Wp:V.weight.W*V.weight.pressure}));
 module("sheetC",V=>({total:Object.values(V.sheetC).reduce((a,b)=>a+b,0)}));
 function runAll(){let o={};for(let n in Modules)o[n]=Modules[n](V);return o}
+function addLog(text){
+ let entry=new Date().toLocaleString()+" "+text;
+ V.log.push(entry);
+ localStorage.setItem("jackLog",JSON.stringify(V.log));
+ render();
+}
+function unlock(){
+ V.jack.unlocked=true;
+ addLog("UNLOCK JACK tapped");
+}
+let stream=null;
+async function cameraCheck(){
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  cam.srcObject=stream;cam.style.display="block";
+  addLog("CAMERA CHECK started, face presence only, no iris stored");
+ }catch(e){addLog("CAMERA CHECK blocked: "+e.name)}
+}
+function stopCamera(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=null;cam.style.display="none";
+ addLog("CAMERA stopped");
+}
 // ===== MAP =====
 let map=L.map('map').setView([V.location.lat,V.location.lon],5);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri Satellite'}).addTo(map);
@@ -46,6 +74,10 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.p
 let jack=L.marker([V.location.lat,V.location.lon]).addTo(map);
 let circle=L.circle([V.location.lat,V.location.lon],{radius:5000,color:'#6ff'}).addTo(map);
 let last=null;
+function render(){
+ let o=runAll();
+ hud.innerHTML=`<b>${V.location.name}</b><br>Lat ${V.location.lat.toFixed(4)} Lon ${V.location.lon.toFixed(4)}<br>Earth loop ${V.location.kmWalked.toFixed(1)} / ${V.location.earthLoopKm} km<br>${V.jack.serial} • Star 🐱⭐ CAT intuition ON • Unlocked ${V.jack.unlocked}<br>P ${o.force.P} R ${o.force.R.toFixed(3)} • Wp ${o.weight.Wp.toFixed(2)}s • SheetC ${o.sheetC.total}<br><small>${V.log.slice(-5).join("<br>")}</small>`;
+}
 function drop(lat,lon,name){
  let p=L.latLng(lat,lon);
  if(last)V.location.kmWalked+=last.distanceTo(p)/1000;
@@ -53,10 +85,10 @@ function drop(lat,lon,name){
  V.location.name=name;V.location.lat=lat;V.location.lon=lon;
  jack.setLatLng(p).bindPopup('🚶 '+V.jack.name+' + '+V.jack.petEmoji+' '+V.jack.pet+' the CAT<br>'+name).openPopup();
  circle.setLatLng(p);map.flyTo(p,Math.max(map.getZoom(),7));
- let o=runAll();
- hud.innerHTML=`<b>${V.location.name}</b><br>Lat ${V.location.lat.toFixed(4)} Lon ${V.location.lon.toFixed(4)}<br>Earth loop ${V.location.kmWalked.toFixed(1)} / ${V.location.earthLoopKm} km<br>${V.jack.serial} • Pin 🐱 CAT • P ${o.force.P} R ${o.force.R.toFixed(3)} • Wp ${o.weight.Wp.toFixed(2)}s • SheetC ${o.sheetC.total}`;
+ render();
 }
 map.on('click',e=>drop(e.latlng.lat,e.latlng.lng,'JACK CHOICE DROP'));
 function locate(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>drop(p.coords.latitude,p.coords.longitude,'MY .000 PIN'))}
+try{V.log=JSON.parse(localStorage.getItem("jackLog")||"[]")}catch(e){}
 drop(V.location.lat,V.location.lon,V.location.name);
 </script></body></html>
