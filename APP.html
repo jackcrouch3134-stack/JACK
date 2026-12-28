@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jack One App v4.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020812;color:#d8ffe8;font-family:system-ui,Arial}
+header{padding:14px}.logo{font-size:34px;font-weight:900;color:#8dff57;text-shadow:0 0 24px #00ff66}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px}
+button{background:#062b1c;color:#8dff57;border:1px solid #00ff88;border-radius:10px;padding:13px 4px;font-weight:900;cursor:pointer}
+button.sel{background:#00ff88;color:#000}
+.box{margin:14px;border:1px solid #00ffcc88;border-radius:16px;padding:12px;background:#04192d}
+iframe{width:100%;height:74vh;border:2px solid #00ffcc;border-radius:14px;background:#020812}
+input{width:100%;background:#020812;color:#8dff57;border:1px solid #00ffcc66;border-radius:8px;padding:10px;font-weight:700}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #00ffcc55;padding:6px}th{background:#062b1c;color:#8dff57}
+</style></head><body>
+<header><div class="logo">JACK ONE APP 🍐👁️</div>
+<div>v4.1 • JACK repo + viewer repo • LVL 4 • +1250 EXP</div></header>
+
+<div class="tabs">
+<button id="t_card" onclick="openTab('card')">🃏 CARD V3</button>
+<button id="t_gen" onclick="openTab('gen')">🧭 GEN V2</button>
+<button id="t_life" onclick="openTab('life')">🍐 LIFE EXP</button>
+<button id="t_vindex" onclick="openTab('vindex')">🌍 VIEWER INDEX</button>
+<button id="t_viewer" onclick="openTab('viewer')">👁️ VIEWER</button>
+<button id="t_cartoon" onclick="openTab('cartoon')">🎬 CARTOON</button>
+</div>
+
+<div class="box"><h2 id="title">CARD V3</h2>
+<iframe id="frame" src="V3.html"></iframe></div>
+
+<div class="box"><h3>SPREADSHEET • SERIALS</h3>
+<table><tr><th>System</th><th>Serial</th><th></th></tr>
+<tr><td>🧠 MEMORY</td><td><input id="sMem" value="MEM-PR001-001"></td><td><button onclick="gen('MEM','sMem')">GEN</button></td></tr>
+<tr><td>🌙 DREAM</td><td><input id="sDream" value="DREAM-PR001-001"></td><td><button onclick="gen('DREAM','sDream')">GEN</button></td></tr>
+<tr><td>💭 THOUGHT</td><td><input id="sThought" value="THOUGHT-PR001-001"></td><td><button onclick="gen('THOUGHT','sThought')">GEN</button></td></tr>
+</table><div id="log"></div></div>
+
+<footer style="padding:14px"><b>STARTER GUY v4.1 ONE APP</b> 🍐🔑</footer>
+<script>
+var V="https://jackcrouch3134-stack.github.io/viewer/static/";
+var PAGES={card:["🃏 CARD V3","V3.html"],gen:["🧭 GENERATOR V2","V2.html"],
+life:["🍐 LIFE EXP","index.html"],vindex:["🌍 VIEWER INDEX",V+"index.html"],
+viewer:["👁️ VIEWER",V+"viewer.html"],cartoon:["🎬 CARTOON",V+"cartoon.html"]};
+var count={MEM:1,DREAM:1,THOUGHT:1};
+function openTab(k){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.remove("sel")});
+document.getElementById("t_"+k).classList.add("sel");
+document.getElementById("title").textContent=PAGES[k][0];
+document.getElementById("frame").src=PAGES[k][1]}
+function gen(t,id){count[t]++;
+var s=t+"-PR001-"+("000"+count[t]).slice(-3)+"-L4-NW";
+document.getElementById(id).value=s;
+document.getElementById("log").textContent=s+" → next movement NW ●"}
+openTab("card");
+</script></body></html>
