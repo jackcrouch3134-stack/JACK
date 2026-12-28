@@ -1,113 +1,114 @@
 <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JACK Alone - Suits</title>
+<title>JACK Alone - Suits v2</title>
 <style>
-body{margin:0;background:#05070d;color:#fff;font-family:Arial;text-align:center}
-#top{padding:10px;background:#0a0f1c;border-bottom:1px solid #4A7BB5}
-select,button{padding:12px;margin:5px;border-radius:10px;border:1px solid #4A7BB5;background:#101827;color:#fff;font-size:16px}
-#ai{background:#fff;color:#000;border-radius:12px;padding:10px;margin:8px;min-height:44px}
-canvas{display:block;width:100vw;height:56vh;background:radial-gradient(circle at 50% 35%,#16233a,#05070d 70%)}
-small{color:#bcd}input[type=range]{width:70%}
+*{box-sizing:border-box}body{margin:0;background:#05070d;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
+#top{padding:8px;background:#0a0f1c;border-bottom:1px solid #4A7BB5}
+select,button{padding:10px;margin:4px;border-radius:10px;border:1px solid #4A7BB5;background:#101827;color:#fff;font-size:15px}
+#ai{background:#fff;color:#000;border-radius:12px;padding:8px;margin:6px;min-height:38px;font-size:14px}
+canvas{display:block;width:100vw;height:54vh;background:radial-gradient(circle at 50% 38%,#18263f,#05070d 72%)}
+small{color:#bcd}input[type=range]{width:65%}
 </style></head><body>
-<div id="top"><b>JACK ALONE</b><br><small id="serial">Serial JACK-001</small><br>
+<div id="top"><b>JACK ALONE</b> <small id="serial"></small><br>
 <select id="formSelect" onchange="requestChange(this.value)">
-<option value="blue">🦸 Blue Soul Suit - Flight / Planet Viewer</option>
-<option value="shadow">🦸 Shadow Suit - Pearo Quests / Leg-Work</option>
-</select>
+<option value="blue">🦸 Blue Soul Suit - Flight</option>
+<option value="shadow">🦸 Shadow Suit - Leg-Work</option></select>
 <button onclick="gps()">📍 GPS</button>
-<button onclick="toggleEngineering()">🦵 Leg Engineering</button><br>
-<label>🔍 Zoom body</label><br>
-<input id="zoom" type="range" min="1" max="12" step="0.1" value="1" oninput="setZoom(this.value)">
-<button onclick="zoomWear()">Zoom impossible wear</button>
-<div id="ai">AI online.</div>
-<small id="gpsOut">GPS: not locked. Map place value waiting.</small></div>
+<button onclick="engineering=!engineering;aiSay(engineering?'Internal leg engineering blueprint shown. No visible legs on Blue Soul.':'Leg engineering hidden.')">🦵 Engineering</button><br>
+<label>🔍 Zoom</label> <input id="zoom" type="range" min="1" max="8" step="0.1" value="1" oninput="setZoom(this.value)">
+<div id="ai"></div><small id="gpsOut">GPS uncharted</small></div>
 <canvas id="c"></canvas>
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');
-let W,H,t=0,form='blue',from='blue',change=1,engineering=false,zoomLevel=1;
-let jackPhoto=new Image();jackPhoto.src='Jack.png';
-let jack={serial:'JACK-001',effort:100,legWork:0,
-forms:{
-blue:{name:'Blue Soul Suit',serial:'JACK-001-BLUE-SUIT',visibleLegs:false,flies:true,role:'interchangeable superhero suit, flight, planet viewer, distanced flight structure, only plain blue, no visible legs'},
-shadow:{name:'Shadow Suit',serial:'JACK-001-SHADOW-SUIT',visibleLegs:true,flies:false,role:'interchangeable superhero suit, Pearo Quests, ground leg-work, black with hypra band'}},
-gps:{lat:null,lon:null,alt:null,accuracy:null,placeValue:'uncharted'}};
-function size(){W=cv.width=innerWidth*2;H=cv.height=innerHeight*1.12}
-addEventListener('resize',size);size();
-function aiSay(s){document.getElementById('ai').textContent='🤖 AI: '+s;
-document.getElementById('serial').textContent=`Serial ${jack.serial} | Suit ${jack.forms[form].serial} | Same Jack inside | Leg-work ${jack.legWork.toFixed(1)}`}
-function requestChange(next){if(next===form)return aiSay('Already wearing '+jack.forms[form].name);
-aiSay(`Suit change ${jack.forms[form].name} → ${jack.forms[next].name}. Same Jack inside. Checking serial, fit, leg engineering, GPS.`);
-from=form;form=next;change=0;
-setTimeout(()=>aiSay(`${jack.forms[form].name} on. ${jack.forms[form].role}. Serial verified. GPS place value ${jack.gps.placeValue}.`),900)}
-function toggleEngineering(){engineering=!engineering;
-aiSay(engineering?'Internal leg engineering shown blueprint only. Blue Soul Suit still no visible legs.':'Leg engineering hidden.')}
-function setZoom(v){zoomLevel=+v;
-aiSay(zoomLevel<2?'Normal body view.':zoomLevel<5?'Zoom closer. Pores, stubble, veins, fabric wear, boot scuffs.':
-zoomLevel<9?'Zoom deep. Small wear that does not happen ever: serial etched in pores, GPS in fingerprint.':
-'Zoom maximum. Hypra thread under skin, circular knuckle wear, flight rings in forearm.')}
-function zoomWear(){document.getElementById('zoom').value=10;setZoom(10)}
-function gps(){if(!navigator.geolocation)return aiSay('GPS unavailable.');
-aiSay('GPS locking. Charting place value.');
-navigator.geolocation.getCurrentPosition(p=>{
-jack.gps={lat:p.coords.latitude,lon:p.coords.longitude,alt:p.coords.altitude,accuracy:p.coords.accuracy,
-placeValue:p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)};
-document.getElementById('gpsOut').textContent=`GPS ${jack.gps.placeValue} alt ${jack.gps.alt??'unknown'} accuracy ${Math.round(jack.gps.accuracy)}m`;
-aiSay(`GPS locked ${jack.gps.placeValue}. Blue Soul Suit places Jack here. Shadow Suit full-dives from this place value.`)},
-e=>aiSay('GPS denied. Suit change and serial still work.'),{enableHighAccuracy:true,timeout:10000})}
-function person(cx,cy,s,type,alpha){x.save();x.globalAlpha=alpha;x.translate(cx,cy);x.scale(s,s);
-let bob=type==='blue'?Math.sin(t*3)*8:0;
-if(type==='blue'){x.fillStyle='#4A7BB5';x.strokeStyle='#4A7BB5';
-x.beginPath();x.arc(0,-150+bob,42,0,7);x.fill();
-x.beginPath();x.ellipse(0,-35+bob,58,105,0,0,7);x.fill();
-x.lineWidth=30;x.lineCap='round';
-x.beginPath();x.moveTo(-55,-85+bob);x.lineTo(-88,35+bob);x.stroke();
-x.beginPath();x.moveTo(55,-85+bob);x.lineTo(88,35+bob);x.stroke();
-x.beginPath();x.moveTo(-52,55+bob);x.bezierCurveTo(-70,145,55,165,18,245+bob);
-x.bezierCurveTo(2,285,-28,300,-8,335+bob);x.bezierCurveTo(42,275,72,150,52,55+bob);x.closePath();x.fill();
-if(engineering){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=3;x.setLineDash([7,7]);
-x.beginPath();x.moveTo(-25,55);x.lineTo(-30,145);x.lineTo(-12,235);x.stroke();
-x.beginPath();x.moveTo(25,55);x.lineTo(30,145);x.lineTo(12,235);x.stroke();x.setLineDash([]);
-x.fillStyle='#fff';x.font='20px Arial';x.textAlign='center';x.fillText('internal leg engineering',0,370)}
-x.fillStyle='#fff';x.beginPath();x.arc(0,-45+bob,9,0,7);x.fill();
-x.strokeStyle='rgba(74,123,181,.8)';x.lineWidth=3;
-for(let i=0;i<3;i++){x.beginPath();x.ellipse(0,20+i*55,150+i*35,28+i*8,0,0,7);x.stroke()}
-x.fillStyle='#dbe7f5';x.font='bold 30px Arial';x.textAlign='center';
-x.fillText('BLUE SOUL SUIT',0,-225);x.font='22px Arial';x.fillText('only plain blue • no visible legs • flies',0,410);
-}else{x.fillStyle='#000';x.beginPath();x.arc(0,-150,42,0,7);x.fill();
-x.beginPath();x.ellipse(0,-35,60,110,0,0,7);x.fill();
-x.lineWidth=34;x.strokeStyle='#000';x.lineCap='round';let step=Math.sin(t*6)*28;
-x.beginPath();x.moveTo(-28,55);x.lineTo(-38+step,190);x.lineTo(-42+step,300);x.stroke();
-x.beginPath();x.moveTo(28,55);x.lineTo(38-step,190);x.lineTo(42-step,300);x.stroke();
-x.lineWidth=28;x.beginPath();x.moveTo(-55,-85);x.lineTo(-90,40);x.stroke();
-x.beginPath();x.moveTo(55,-85);x.lineTo(90,40);x.stroke();
-let g=x.createLinearGradient(-70,-120,80,80);
-g.addColorStop(0,'#7b2cff');g.addColorStop(.5,'#2266ff');g.addColorStop(1,'#00e676');
-x.strokeStyle=g;x.lineWidth=24;x.beginPath();x.moveTo(-62,-105);x.lineTo(68,70);x.stroke();
-x.fillStyle=g;x.beginPath();x.ellipse(-16,-152,13,5,-.5,0,7);x.fill();
-x.beginPath();x.ellipse(16,-152,13,5,.5,0,7);x.fill();
-x.fillStyle='#fff';x.font='bold 30px Arial';x.textAlign='center';
-x.fillText('SHADOW SUIT',0,-225);x.font='22px Arial';x.fillText('black • hypra band • visible legs • leg-work',0,410)}
-x.restore()}
-function draw(){t+=.025;if(change<1)change=Math.min(1,change+.025);
-x.clearRect(0,0,W,H);
-x.strokeStyle='rgba(74,123,181,.55)';x.lineWidth=3;
-x.beginPath();x.arc(W/2,H*.8,W*.34,Math.PI,0);x.stroke();
-let s=1.2*zoomLevel;
-if(form==='shadow'&&change>=1&&jackPhoto.complete&&jackPhoto.naturalWidth&&zoomLevel>1){
-let iw=460*s,ih=680*s;x.drawImage(jackPhoto,W/2-iw/2,H*.46-ih/2,iw,ih);
-let g=x.createLinearGradient(W/2-180*s,H*.2,W/2+180*s,H*.65);
-g.addColorStop(0,'rgba(123,44,255,.8)');g.addColorStop(.5,'rgba(34,102,255,.8)');g.addColorStop(1,'rgba(0,230,118,.8)');
-x.strokeStyle=g;x.lineWidth=22*s;x.beginPath();x.moveTo(W/2-140*s,H*.24);x.lineTo(W/2+140*s,H*.62);x.stroke();
-}else if(change<1){person(W/2,H*.46,s,from,1-change);person(W/2,H*.46,s,form,change)}
-else person(W/2,H*.46,s,form,1);
-if(form==='shadow'&&change>=1)jack.legWork+=.02;
-if(zoomLevel>=5){x.fillStyle='#fff';x.font='bold 28px Arial';x.textAlign='left';
-x.fillText('impossible wear: JACK-001 etched in pores',30,60);
-x.fillText('fingerprint contains GPS coordinates',30,100)}
-if(zoomLevel>=9){x.fillText('hypra thread under skin violet→blue→green',30,140);
-x.fillText('circular knuckle wear, never happens',30,180);
-x.fillText('flight distance rings in forearm',30,220)}
-x.fillStyle='#9db8d6';x.font='24px Arial';x.textAlign='center';
-x.fillText(jack.gps.lat?'📍 '+jack.gps.placeValue:'📍 GPS place value uncharted',W/2,H*.95);
-requestAnimationFrame(draw)}
-draw();aiSay('Blue Soul Suit on Jack. Interchangeable superhero suits. Select Shadow Suit to change. Upload Jack.png for human-real zoom texture.');
+let W,H,DPR,t=0,last=performance.now(),form='blue',from='blue',change=1,engineering=false,zoomLevel=1,legWork=0;
+let gpsPlace='uncharted';
+const suits={blue:{name:'Blue Soul Suit',serial:'JACK-001-BLUE-SUIT'},
+shadow:{name:'Shadow Suit',serial:'JACK-001-SHADOW-SUIT'}};
+function size(){DPR=Math.min(devicePixelRatio||1,2);
+W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',size);
+function aiSay(s){ai.textContent='🤖 AI: '+s;
+serial.textContent=`JACK-001 | ${suits[form].serial} | leg-work ${legWork.toFixed(1)}`}
+function requestChange(n){if(n===form)return;from=form;form=n;change=0;
+aiSay(`Suit change to ${suits[n].name}. Same Jack inside, smooth seat, serial verified. GPS ${gpsPlace}`)}
+function setZoom(v){zoomLevel=+v;aiSay(zoomLevel<2?'Normal seated body view.':zoomLevel<5?'Zoom closer, smooth. Pores, wear, fabric.':'Impossible wear: serial in pores, GPS fingerprint, hypra thread under skin.')}
+function gps(){navigator.geolocation?.getCurrentPosition(p=>{
+gpsPlace=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);
+gpsOut.textContent='📍 GPS '+gpsPlace+' ±'+Math.round(p.coords.accuracy)+'m';
+aiSay('GPS locked '+gpsPlace+'. Place value charted for suit change / full-dive.')},
+()=>aiSay('GPS denied. Suit system still works.'),{enableHighAccuracy:true})}
+const ease=v=>v*v*(3-2*v);
+function drawPerson(type,alpha){
+ const cx=W/2, ground=H*0.88, s=Math.min(W,H)/430*zoomLevel;
+ const breathe=Math.sin(t*1.4)*3, bob=type==='blue'?Math.sin(t*1.1)*5:0;
+ const sway=Math.sin(t*0.7)*4, turn=1-Math.abs(Math.sin(t*0.45))*0.08; // pseudo-3D turn
+ x.save();x.globalAlpha=alpha;x.translate(cx+sway,ground);x.scale(s*turn,s);
+ // seated shadow / depth floor
+ x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(0,8,105,18,0,0,7);x.fill();
+ x.strokeStyle='rgba(74,123,181,.55)';x.lineWidth=2;
+ x.beginPath();x.ellipse(0,8,135,24,0,0,7);x.stroke();
+ x.translate(0,bob+breathe);
+ if(type==='blue'){
+  // back depth layer
+  x.fillStyle='rgba(35,65,105,.75)';
+  x.beginPath();x.ellipse(10,-150,58,112,0,0,7);x.fill();
+  x.fillStyle='#4A7BB5';x.strokeStyle='#4A7BB5';x.lineCap='round';
+  x.beginPath();x.arc(0,-292,40,0,7);x.fill();
+  x.beginPath();x.ellipse(0,-168,56,102,0,0,7);x.fill();
+  x.lineWidth=27;
+  x.beginPath();x.moveTo(-50,-218);x.quadraticCurveTo(-82,-150,-78,-82);x.stroke();
+  x.beginPath();x.moveTo(50,-218);x.quadraticCurveTo(82,-150,78,-82);x.stroke();
+  // soul tail, no visible legs
+  const tailSway=Math.sin(t*1.2)*10;
+  x.beginPath();x.moveTo(-50,-78);
+  x.bezierCurveTo(-62,-8,42,8,16+tailSway,72);
+  x.bezierCurveTo(4,104,-20,118,-6+tailSway,148);
+  x.bezierCurveTo(38,104,66,-6,50,-78);x.closePath();x.fill();
+  if(engineering){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.setLineDash([6,6]);
+   x.beginPath();x.moveTo(-24,-78);x.lineTo(-27,8);x.lineTo(-10,88);x.stroke();
+   x.beginPath();x.moveTo(24,-78);x.lineTo(27,8);x.lineTo(10,88);x.stroke();x.setLineDash([])}
+  x.fillStyle='#fff';x.beginPath();x.arc(0,-178,8,0,7);x.fill(); // white leverage
+  // distanced flight structure
+  x.strokeStyle='rgba(74,123,181,.7)';x.lineWidth=2;
+  for(let i=0;i<3;i++){x.beginPath();x.ellipse(0,-92+i*58,132+i*28,22+i*6,0,0,7);x.stroke()}
+  x.fillStyle='#dbe7f5';x.font='bold 25px Arial';x.textAlign='center';
+  x.fillText('BLUE SOUL SUIT',0,-355);x.font='18px Arial';
+  x.fillText('plain blue • no visible legs • flies',0,190);
+ }else{
+  const step=Math.sin(t*2.2)*13, arm=Math.sin(t*2.2)*9; // slow leg-work, not spazzy
+  x.fillStyle='rgba(20,20,28,.9)';x.beginPath();x.ellipse(10,-150,60,114,0,0,7);x.fill();
+  x.fillStyle='#050505';x.strokeStyle='#050505';x.lineCap='round';
+  x.beginPath();x.arc(0,-292,40,0,7);x.fill();
+  x.beginPath();x.ellipse(0,-168,58,104,0,0,7);x.fill();
+  x.lineWidth=31;
+  x.beginPath();x.moveTo(-27,-78);x.lineTo(-34+step,-8);x.lineTo(-36+step,0);x.stroke();
+  x.beginPath();x.moveTo(27,-78);x.lineTo(34-step,-8);x.lineTo(36-step,0);x.stroke();
+  x.lineWidth=26;
+  x.beginPath();x.moveTo(-52,-218);x.quadraticCurveTo(-84,-150,-80+arm,-84);x.stroke();
+  x.beginPath();x.moveTo(52,-218);x.quadraticCurveTo(84,-150,80-arm,-84);x.stroke();
+  const g=x.createLinearGradient(-65,-250,70,-95);
+  g.addColorStop(0,'#7b2cff');g.addColorStop(.5,'#2266ff');g.addColorStop(1,'#00e676');
+  x.strokeStyle=g;x.lineWidth=21;x.beginPath();x.moveTo(-58,-238);x.lineTo(62,-102);x.stroke();
+  x.fillStyle=g;x.beginPath();x.ellipse(-15,-294,12,4,-.45,0,7);x.fill();
+  x.beginPath();x.ellipse(15,-294,12,4,.45,0,7);x.fill();
+  x.fillStyle='#fff';x.font='bold 25px Arial';x.textAlign='center';
+  x.fillText('SHADOW SUIT',0,-355);x.font='18px Arial';
+  x.fillText('black • hypra band • visible legs',0,190);
+ }
+ x.restore();
+}
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
+ if(change<1)change=Math.min(1,change+dt*1.4);
+ if(form==='shadow'&&change>=1)legWork+=dt;
+ x.clearRect(0,0,W,H);
+ // planet seat
+ x.strokeStyle='rgba(74,123,181,.5)';x.lineWidth=2;
+ x.beginPath();x.arc(W/2,H*1.02,W*.42,Math.PI,0);x.stroke();
+ if(change<1){drawPerson(from,1-ease(change));drawPerson(form,ease(change))}
+ else drawPerson(form,1);
+ if(zoomLevel>=5){x.fillStyle='#fff';x.font='bold 16px Arial';x.textAlign='left';
+  x.fillText('impossible wear: JACK-001 in pores',14,28);
+  x.fillText('GPS in fingerprint • hypra thread under skin',14,52)}
+ requestAnimationFrame(frame)}
+size();aiSay('Blue Soul Suit seated. Smooth v2, pseudo-3D depth, slow flight. Select Shadow Suit.');
+requestAnimationFrame(frame);
 </script></body></html>
