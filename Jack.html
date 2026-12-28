@@ -1,77 +1,37 @@
 <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JACK Alone v4 Smooth Body</title>
+<title>JACK 3D Suits</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#05070d;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
+body{margin:0;background:#05070d;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
 #top{padding:8px;background:#0a0f1c;border-bottom:1px solid #4A7BB5}
 select,button{padding:10px;margin:4px;border-radius:10px;border:1px solid #4A7BB5;background:#101827;color:#fff;font-size:15px}
-#ai{background:#fff;color:#000;border-radius:12px;padding:8px;margin:6px;min-height:38px;font-size:14px}
-canvas{display:block;width:100vw;height:52vh;background:radial-gradient(circle at 50% 38%,#18263f,#05070d 72%)}
-small{color:#bcd}input[type=range]{width:65%}
-</style></head><body>
-<div id="top"><b>JACK ALONE</b> <small id="serial"></small><br>
-<select onchange="requestChange(this.value)">
+#ai{background:#fff;color:#000;border-radius:12px;padding:8px;margin:6px;font-size:14px}
+#view{width:100vw;height:54vh;touch-action:none}
+small{color:#bcd}input[type=range]{width:60%}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head><body>
+<div id="top"><b>JACK ALONE 3D</b> <small id="serial"></small><br>
+<select onchange="setSuit(this.value)">
 <option value="blue">🦸 Blue Soul Suit - Flight</option>
 <option value="shadow">🦸 Shadow Suit - Leg-Work</option></select>
 <button onclick="gps()">📍 GPS</button>
-<button onclick="hyperspace()">🚀 Hyperspace Time</button>
-<button onclick="engineering=!engineering;aiSay(engineering?'Internal leg engineering shown. Blue Soul no visible legs.':'Engineering hidden.')">🦵 Engineering</button><br>
-<label>🔍 Zoom</label> <input type="range" min="1" max="8" step="0.1" value="1" oninput="setZoom(this.value)">
-<div id="ai"></div><small id="gpsOut">GPS uncharted</small></div>
-<canvas id="c"></canvas>
+<button onclick="hyperspace()">🚀 Hyperspace</button>
+<button onclick="engineering=!engineering;aiSay(engineering?'Internal leg engineering wireframe shown inside tail.':'Engineering hidden.')">🦵 Engineering</button><br>
+<label>🔍 Zoom</label> <input type="range" min="3" max="9" step="0.1" value="6.2" oninput="camDist=11-this.value">
+<div id="ai"></div><small id="gpsOut">GPS uncharted • drag to orbit 3D</small></div>
+<div id="view"></div>
 <script>
-const cv=document.getElementById('c'),x=cv.getContext('2d');
-let W,H,t=0,last=performance.now(),form='blue',from='blue',change=1;
-let engineering=false,zoomLevel=1,legWork=0,gpsPlace='uncharted';
-let hyper=0,hyperTarget=0,shipTime=0;
-const suits={blue:{name:'Blue Soul Suit',serial:'JACK-001-BLUE-SUIT'},
-shadow:{name:'Shadow Suit',serial:'JACK-001-SHADOW-SUIT'}};
-function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
-cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
-addEventListener('resize',size);
-function aiSay(s){ai.textContent='🤖 AI: '+s;
-serial.textContent=`JACK-001 | ${suits[form].serial} | leg-work ${legWork.toFixed(1)}`}
-function requestChange(n){if(n===form)return;from=form;form=n;change=0;
-aiSay(`Suit change to ${suits[n].name}. Same Jack, one smooth body, serial verified, GPS ${gpsPlace}`)}
-function setZoom(v){zoomLevel=+v;aiSay(zoomLevel<5?'Zoom smooth body.':'Impossible wear: serial in pores, GPS fingerprint, hypra thread.')}
+let suit='blue',engineering=false,hyper=0,hyperTarget=0,shipTime=0,t=0,legWork=0;
+let camDist=4.8,rotY=0,rotX=0.08,drag=false,px=0,py=0,gpsPlace='uncharted';
+const suits={blue:'JACK-001-BLUE-SUIT',shadow:'JACK-001-SHADOW-SUIT'};
+function aiSay(s){ai.textContent='🤖 AI: '+s;serial.textContent='JACK-001 | '+suits[suit]+' | leg-work '+legWork.toFixed(1)}
 function gps(){navigator.geolocation?.getCurrentPosition(p=>{
 gpsPlace=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);
-gpsOut.textContent='📍 GPS '+gpsPlace+' ±'+Math.round(p.coords.accuracy)+'m';
-aiSay('GPS locked '+gpsPlace)},()=>aiSay('GPS denied.'),{enableHighAccuracy:true})}
+gpsOut.textContent='📍 GPS '+gpsPlace;aiSay('GPS locked '+gpsPlace)},
+()=>aiSay('GPS denied.'),{enableHighAccuracy:true})}
 function hyperspace(){hyperTarget=hyperTarget?0:1;
-aiSay(hyperTarget?'Hyperspace time jump. Ship time slows, serial anchor holds.':'Exit hyperspace. Normal time.')}
-const ease=v=>v*v*(3-2*v);
+aiSay(hyperTarget?'Hyperspace time. Stars stretch, ship time slows, serial anchor.':'Exit hyperspace.')}
 
-function bodyPath(type){
- const bob=type==='blue'?Math.sin(t*1.1)*5:0;
- const ts=Math.sin(t*1.2)*10, step=Math.sin(t*2.2)*12;
- x.beginPath();
- // ONE continuous silhouette: head -> neck -> shoulder -> torso -> waist -> tail/legs -> up other side
- x.moveTo(0,-332+bob);
- x.bezierCurveTo(30,-332+bob,42,-310+bob,40,-286+bob);      // head right
- x.bezierCurveTo(38,-268+bob,28,-258+bob,24,-248+bob);      // jaw to neck
- x.bezierCurveTo(52,-240+bob,62,-224+bob,60,-196+bob);      // shoulder/chest
- x.bezierCurveTo(58,-150+bob,52,-112+bob,46,-82+bob);       // torso to waist, no seam
- if(type==='blue'){
-  x.bezierCurveTo(58,-28,34,34,18+ts,82);                  // waist into soul tail
-  x.bezierCurveTo(8,116,-18,128,-6+ts,154);                // tail tip
-  x.bezierCurveTo(-34,112,-52,-24,-46,-82+bob);            // tail up left waist
- }else{
-  x.bezierCurveTo(44,-52,40,-24,38-step,-2);               // right leg outer
-  x.lineTo(14-step,-2);                                    // right foot
-  x.bezierCurveTo(16,-38,10,-58,0,-72);                    // inner right leg to crotch
-  x.bezierCurveTo(-10,-58,-16,-38,-14+step,-2);            // inner left leg
-  x.lineTo(-38+step,-2);                                   // left foot
-  x.bezierCurveTo(-40,-24,-44,-52,-46,-82);                // left leg outer to waist
- }
- x.bezierCurveTo(-52,-112+bob,-58,-150+bob,-60,-196+bob);   // left torso
- x.bezierCurveTo(-62,-224+bob,-52,-240+bob,-24,-248+bob);   // left shoulder/neck
- x.bezierCurveTo(-28,-258+bob,-38,-268+bob,-40,-286+bob);   // neck/jaw
- x.bezierCurveTo(-42,-310+bob,-30,-332+bob,0,-332+bob);     // head top
- x.closePath();
-}
-function arms(type,color){
- const bob=type==='blue'?Math.sin(t*1.1)*5:0, arm=Math.sin(t*2.2)*8;
- x.strokeStyle=color;x.lineCap='round';x.lineWidth=27;
- // arms start INSIDE torso shoulder, so no stuck-on joint
- x.beginPath();x.moveTo(-38,-222+bob);
- x.quadraticCurveTo(-78,-168+bob,-76
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05070d,7,16);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/(innerHeight*.54),.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true
