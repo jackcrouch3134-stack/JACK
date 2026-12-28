@@ -45,4 +45,81 @@ td{border-top:1px solid #30363d;padding:7px}table{width:100%;border-collapse:col
 <div class="big" id="eyeState">Eye mode off</div>
 <button onclick="startEyes()">START EYE CAMERA</button>
 <video id="eyeCam" autoplay playsinline muted></video>
-<div
+<div id="eyeOut">Front camera tracks face/eye position. Gaze moves cursor above.</div></div>
+
+<div class="panel"><div class="tag">PEARO PING / VIBRATION / SCAN</div>
+<div class="big" id="scanState">Scan idle</div>
+<button onclick="pingScan()">PING + VIBRATE + SCAN ROOM</button>
+<canvas id="map" width="640" height="420"></canvas><div id="scanOut"></div></div>
+
+<div class="panel"><div class="tag">ROOM / WHOLE SERIAL SYSTEM</div>
+<div class="big" id="roomState">Room not calibrated</div>
+<p>Tap calibrate, then tap 4 room corners on camera.</p>
+<button onclick="calibrate()">CALIBRATE ROOM CORNERS</button>
+<div id="serialTable"></div><div id="serialTotals"></div></div>
+</div>
+
+<script>
+var D={
+pearo:['PEARO','Translucent holographic explorer. Not pear colored. No scar.','Cochlea antenna > tuning > index > rank > episode','W272 H320 L220 | LVL4 1250EXP | MEM-PR001-001 | 2400Hz | girth medium | 7.3 TWU | pressure high'],
+potion:['PINK POTION','Main potion. Cute as possible. Heal.','Bottle > cork > pear charm > HP channel','W90 H120 L90 | POT-PINK-001 | HP+ | girth small | 2.1 TWU | pressure low'],
+box:['BOX','Measures everything inside it.','Eye cone > W/H/L > angular size > volume > serial','W400 H400 L300 | BOX-001 | D500 | theta 43.6'],
+earth:['EARTH','Reality location layer.','Lat/long > marker > episode location','R6371 km | marker index'],
+key:['KEY','Brass key. Unlock.','Key > lock > episode gate','W35 H90 L8 | KEY-001 | 5200Hz | girth thin']};
+var scene=document.getElementById('scene'),cur=document.getElementById('cursor');
+function pick(k){document.querySelectorAll('.obj').forEach(function(e){e.classList.remove('on')});
+if(!k)return;document.getElementById(k).classList.add('on');var d=D[k];
+document.getElementById('subtext').innerHTML='<div class="tag">SUBTEXT / INFRASTRUCTURE</div><div class="big">'+d[0]+'</div><div>'+d[1]+'</div><table><tr><td>Infrastructure</td><td>'+d[2]+'</td></tr><tr><td>Measurements</td><td>'+d[3]+'</td></tr></table>';}
+function probeXY(px,py){cur.style.display='block';cur.style.left=px+'px';cur.style.top=py+'px';
+var r=scene.getBoundingClientRect(),best=null,bd=9999;
+document.querySelectorAll('.obj').forEach(function(el){var b=el.getBoundingClientRect();
+var cx=b.left-r.left+b.width/2,cy=b.top-r.top+b.height/2,d=Math.hypot(px-cx,py-cy);
+if(d<b.width/2+30&&d<bd){bd=d;best=el.id;}});pick(best);}
+scene.addEventListener('pointermove',function(e){var r=scene.getBoundingClientRect();probeXY(e.clientX-r.left,e.clientY-r.top);});
+scene.addEventListener('pointerdown',function(e){var r=scene.getBoundingClientRect();probeXY(e.clientX-r.left,e.clientY-r.top);cornerTap(e);});
+async function startCam(){try{var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+document.getElementById('cam').srcObject=s;}catch(e){alert('Room camera blocked: '+e.name+' Open in Chrome, allow camera.');}}
+async function startEyes(){try{var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+var v=document.getElementById('eyeCam');v.srcObject=s;
+document.getElementById('eyeState').textContent='Eye camera live';trackEyes(v);}
+catch(e){document.getElementById('eyeState').textContent='Eye camera blocked: '+e.name;}}
+async function trackEyes(v){var det=null;
+if('FaceDetector' in window){try{det=new FaceDetector({fastMode:true});}catch(e){}}
+document.getElementById('eyeOut').textContent=det?'FaceDetector found. Move head/eyes.':'No FaceDetector on this Android. Finger search still works.';
+async function loop(){if(det&&v.readyState>2){try{var f=await det.detect(v);
+if(f.length){var b=f[0].boundingBox,gx=1-(b.x+b.width/2)/v.videoWidth,gy=(b.y+b.height/2)/v.videoHeight;
+var r=scene.getBoundingClientRect();probeXY(gx*r.width,gy*r.height);
+document.getElementById('eyeOut').textContent='Gaze x '+gx.toFixed(2)+' y '+gy.toFixed(2)+' | face '+Math.round(b.width)+'px';}}catch(e){}}
+requestAnimationFrame(loop);}loop();}
+function tone(f,t){var a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+o.frequency.value=f;g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t);
+o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+t);}
+function pingScan(){document.getElementById('scanState').textContent='Ping out, listening echo';
+tone(2400,.35);if(navigator.vibrate)navigator.vibrate([80,40,80,40,160]);
+var c=document.getElementById('map'),x=c.getContext('2d');x.clearRect(0,0,640,420);
+var ox=320,oy=360,pts=0,step=0;
+var iv=setInterval(function(){for(var i=0;i<18;i++){var ang=Math.PI+(step*18+i)/180*Math.PI;
+var d=120+Math.random()*180+Math.sin(ang*3)*35,px=ox+Math.cos(ang)*d,py=oy+Math.sin(ang)*d*.75;pts++;
+x.fillStyle='#7ee7ff';x.fillRect(px,py,3,3);x.strokeStyle='#58a6ff22';
+x.beginPath();x.moveTo(ox,oy);x.lineTo(px,py);x.stroke();}
+x.fillStyle='#ff8fb3';x.beginPath();x.arc(ox,oy,10,0,7);x.fill();
+x.fillStyle='#fff';x.font='bold 15px Arial';x.fillText('PEARO',ox-28,oy+30);
+step++;document.getElementById('scanState').textContent='Scanning '+pts+' points';
+if(step>=10){clearInterval(iv);document.getElementById('scanState').textContent='Room map built';
+document.getElementById('scanOut').innerHTML='<p>Points '+pts+' | ping 2400Hz | echo D=343*delay/2 | anchors: MEM-PR001-001, POT-PINK-001, BOX-001, KEY-001</p>';
+tone(5200,.15);if(navigator.vibrate)navigator.vibrate(200);}},180);}
+var SERIALS=[['MEM-PR001-001','Pearo',2400,7.3,'high'],['POT-PINK-001','Pink potion',1800,2.1,'low'],
+['BOX-001','Box',300,4,'medium'],['KEY-001','Key',5200,1.4,'low'],
+['DREAM-PR001-001','Dream',220,9.1,'high'],['THOUGHT-PR001-001','Thought',900,6.8,'high']];
+var corners=[],cal=false;
+function calibrate(){corners=[];cal=true;document.getElementById('roomState').textContent='Tap corner 1 of 4';}
+function cornerTap(e){if(!cal)return;var r=scene.getBoundingClientRect();
+corners.push([e.clientX-r.left,e.clientY-r.top]);
+document.getElementById('roomState').textContent=corners.length<4?'Tap corner '+(corners.length+1)+' of 4':'Room reinforced, 4 corners locked';
+if(corners.length===4)cal=false;}
+function renderSerials(){var rows='<table><tr><td><b>Serial</b></td><td><b>Object</b></td><td><b>Hz</b></td><td><b>TWU</b></td><td><b>Pressure</b></td></tr>',tw=0;
+SERIALS.forEach(function(s){tw+=s[3];rows+='<tr><td>'+s[0]+'</td><td>'+s[1]+'</td><td>'+s[2]+'</td><td>'+s[3]+'</td><td>'+s[4]+'</td></tr>';});
+document.getElementById('serialTable').innerHTML=rows+'</table>';
+document.getElementById('serialTotals').innerHTML='<p><b>Whole system:</b> '+SERIALS.length+' serials | total thought weight '+tw.toFixed(1)+' TWU | high pressure '+SERIALS.filter(function(s){return s[4]==='high'}).length+'</p>';}
+renderSerials();pick('pearo');
+</script></body></html>
