@@ -1,167 +1,135 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JACK SYSTEM FILE - Dreamscape Range</title>
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JACK 3D FULL DIVE</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-body{margin:0;background:#05070d;color:#fff;font-family:Arial;text-align:center}
-#top{padding:8px;background:#0a0f1c}
-select,button,input{padding:10px;margin:4px;border-radius:10px;border:1px solid #4A7BB5;background:#101827;color:#fff;font-size:15px}
-#ai{background:#fff;color:#000;border-radius:12px;padding:8px;margin:6px}
-#found{background:#101827;border:1px solid #4A7BB5;border-radius:12px;padding:8px;margin:6px;text-align:left}
-#chain{font-size:12px;line-height:1.6;padding:4px}
-canvas{display:block;width:100vw;height:470px;background:#05070d;touch-action:none}
-h1{color:#7CFC00;margin:6px;font-size:28px}
+body{margin:0;background:#020617;color:#fff;font-family:Arial}
+header,section{padding:12px}header{background:#062b3a;border-bottom:3px solid #2ee6a8}
+button{font-size:16px;padding:11px;margin:4px;cursor:pointer;border-radius:10px}
+textarea,input{width:94%;font-size:16px;padding:10px;margin:5px}
+#out{white-space:pre-wrap;background:#111;color:#0f0;padding:12px;min-height:70px;border-radius:12px}
+#dive{height:50vh;background:#000}
+.compBtn{font-size:18px;padding:14px 18px;margin:6px;border-radius:14px;border:2px solid #2ee6a8;background:#062b3a;color:#fff;cursor:pointer;transition:all .2s;box-shadow:0 0 8px rgba(46,230,168,.35)}
+.compBtn:hover{transform:translateY(-2px);box-shadow:0 0 18px rgba(46,230,168,.8)}
+.compBtn.active{background:#ffd700;color:#111;border-color:#fff;box-shadow:0 0 28px #ffd700;transform:scale(1.05)}
 </style></head><body>
-<div id="top"><h1>JACK SYSTEM FILE 🍐</h1>
-<b>JACK ALONE - DREAMSCAPE RANGE</b> <small id="serial"></small><br>
-<select onchange="setSuit(this.value)">
-<option value="blue">Blue Soul Suit - Flight</option>
-<option value="shadow">Shadow Suit - Dreamscape Ability</option></select>
-<button onclick="gps()">GPS</button>
-<button onclick="hyperspace()">Hyperspace</button>
-<button onclick="toggleEng()">Engineering</button>
-<button onclick="toggleBrain()">Brain</button><br>
-<label>Zoom</label> <input type="range" min="0.7" max="1.8" step="0.05" value="1" oninput="zoom=+this.value">
-<label>🔭 Range</label> <input type="range" min="1" max="7" step="1" value="7" oninput="rangeLevel=+this.value;aiSay('Range level '+rangeLevel+': '+levels[rangeLevel-1][0])"><br>
-<input id="target" placeholder="Exact thing you are looking for" style="width:62%">
-<button onclick="rangeScan()">🔭 Scan Range</button>
-<div id="ai">Ready</div><small id="gpsOut">GPS uncharted, drag orbit</small>
-<div id="found">No scan yet. Type exact thing, Scan Range.</div>
-<div id="chain"></div></div>
-<canvas id="c"></canvas>
+<header><h1>🧭 JACK 3D FULL DIVE</h1><div id="hud"></div><div id="bond"></div>
+<button onclick="fullDive()">🌌 FULL DIVE KIT</button>
+<button onclick="wakeBrain()">💠 WAKE NOVA</button>
+<button onclick="switchMode()" id="modeBtn">🍐 PEARO MODE</button></header>
+<div id="dive"></div>
+<section><h2>Move + Original Actions</h2>
+<button onclick="move(0,-1)">⬆️</button><button onclick="move(0,1)">⬇️</button>
+<button onclick="move(-1,0)">⬅️</button><button onclick="move(1,0)">➡️</button>
+<button onclick="act('LOCATE',20)">🧭 LOCATE</button><button onclick="act('PING',15)">📡 PING</button>
+<button onclick="act('PATH',25)">🛤️ PATH</button><button onclick="act('CANDLE',10)">🕯️ CANDLE</button>
+<button onclick="act('ZOOM',10)">🔍 ZOOM</button><button onclick="act('KEY',15)">🔑 KEY</button>
+<button onclick="joke()">😂 JOKE</button></section>
+<section><h2>🧩 Permanent Reactive Components</h2><div id="componentButtons"></div>
+<p>Click: highlights gold, activates real 3D tool. Click again: off. Refresh: rebuilds itself.</p></section>
+<section><h2>⬆️ Install / Upgrade Component</h2>
+<input id="compName" value="TokenButton">
+<textarea id="compCode" rows="6">{
+label:"🪙 TOKEN TOOL",
+color:0xffd700,
+onActivate:function(J){J.S.tokens++;return "Tokens: "+J.S.tokens}
+}</textarea>
+<button onclick="installComponent()">INSTALL PERMANENTLY</button>
+<button onclick="listComponents()">LIST</button>
+<button onclick="clearComponents()">RESET</button></section>
+<section><h2>💬 Talk</h2><input id="msg" placeholder="Talk to Jack and NOVA">
+<button onclick="talk()">TALK</button><button onclick="listen()">🎙️ VOICE</button></section>
+<section><h2>💻 Code Into World</h2>
+<textarea id="code" rows="4">spawnBox();out.textContent='Coded into 3D world'</textarea>
+<button onclick="runCode()">RUN CODE</button></section>
+<section><h2>🌍 Internet + Real Life</h2>
+<input id="url" value="https://api.github.com/zen">
+<button onclick="fetchNet()">FETCH INTERNET</button>
+<a href="tel:"><button>📞 CALL</button></a><a href="sms:"><button>💬 TEXT</button></a>
+<button onclick="locateMe()">📍 LOCATION</button></section>
+<section><div id="out">Jack live.</div><div id="log"></div></section>
 <script>
-var suit='blue',engineering=false,brainOn=true,hyper=0,hyperTarget=0,t=0,zoom=1,mastery=12,rot=0,drag=false,px=0,gpsPlace='uncharted',rangeLevel=7;
-var levels=[['Environment','ENV-100'],['Mind','MIND-010'],['Brain','BRAIN-001'],
-['Thought','THOUGHT-1000'],['Memory','MEMORY-10000'],['Dream','DREAM-100000'],
-['Sight','SIGHT-1000000'],['Body','BODY-1']];
-function linkColor(m){return m<15?'#888':m<35?'#4A7BB5':m<55?'#7b2cff':m<75?'#00e676':m<92?'#ffd700':'#ffffff'}
-function linkName(m){return m<15?'dormant':m<35?'linked learning':m<55?'thought/memory':m<75?'dreamscape synced':m<92?'mastery':'white unity'}
-function aiSay(s){document.getElementById('ai').textContent='AI: '+s;
-document.getElementById('serial').textContent='JACK-001 root 7-1 '+(suit==='blue'?'BLUE-SUIT':'SHADOW-DREAMSCAPE')}
-function drawChain(){var c=linkColor(mastery);
-document.getElementById('chain').innerHTML=levels.map(function(l){
-var hot=suit==='shadow'&&l[0]==='Dream';
-return '<span style="color:'+c+'">🔗</span> '+(hot?'<b>'+l[0]+'</b>':l[0])+' <small>JACK-001-'+l[1]+'</small>'}).join(' ')+
-'<br><b style="color:'+c+'">Mastery '+Math.floor(mastery)+'% '+linkName(mastery)+' | all levels reduce to 1</b>'}
-function gain(n,why){mastery=Math.min(100,mastery+n);drawChain();aiSay(why+' 🔗 '+Math.floor(mastery)+'% '+linkName(mastery))}
-function setSuit(n){suit=n;gain(2,n==='blue'?'Blue Soul Suit. Ghost tail, head empty, brain in tesseract.':
-'Shadow Suit, Dreamscape Ability. Dream layer open, brain in tesseract projecting.')}
-function gps(){if(!navigator.geolocation){aiSay('GPS not available');return}
-navigator.geolocation.getCurrentPosition(function(p){
-gpsPlace=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);
-document.getElementById('gpsOut').textContent='GPS '+gpsPlace;
-gain(5,'GPS environment matched '+gpsPlace+'.')},
-function(){aiSay('GPS denied')},{enableHighAccuracy:true})}
-function hyperspace(){hyperTarget=hyperTarget?0:1;
-if(hyperTarget)gain(6,suit==='shadow'?'Dreamscape hyperspace. Dream-Sight-Memory synced.':'Hyperspace thought/dream synced.');
-else aiSay('Exit hyperspace. 🔗 chain holds.')}
-function toggleEng(){engineering=!engineering;if(engineering)gain(3,'Memory engineering opened.');else aiSay('Engineering hidden')}
-function toggleBrain(){brainOn=!brainOn;if(brainOn)gain(4,'Brain tesseract synced.');else aiSay('Brain tesseract hidden')}
-function rangeScan(){
- var q=document.getElementById('target').value.trim();
- if(!q){aiSay('Type exact thing first, then Scan Range.');return}
- var searched=levels.slice(0,rangeLevel);
- var hits=searched.filter(function(l){
-  return (l[0]+' '+l[1]+' jack-001 '+suit+' '+gpsPlace).toLowerCase().includes(q.toLowerCase())});
- gain(4,'Range scan level '+rangeLevel+' for "'+q+'".');
- document.getElementById('found').innerHTML=
- '<b>Exact target:</b> '+q+'<br><b>Range used:</b> '+
- searched.map(function(l){return l[0]}).join(' 🔗 ')+'<br>'+
- '<b>Suit:</b> '+(suit==='blue'?'Blue Soul Suit':'Shadow Suit Dreamscape Ability')+'<br>'+
- '<b>Brain:</b> separate tesseract 🔗 universe atmosphere<br>'+
- '<b>GPS:</b> '+gpsPlace+'<br><b>Mastery:</b> '+Math.floor(mastery)+'% '+linkName(mastery)+'<br>'+
- '<b>Exact match:</b> '+(hits.length?hits.map(function(l){return l[0]+' JACK-001-'+l[1]}).join(', '):
- 'Held in Sight 🔗 Dream. Switch Dreamscape + Hyperspace, scan again for exact lock.');
-}
-drawChain();aiSay('Ready index v16. Range Scan ready, brain separate in tesseract.');
-var cv=document.getElementById('c'),x=cv.getContext('2d'),W,H;
-function size(){var d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
-cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
-addEventListener('resize',size);size();
-cv.addEventListener('pointerdown',function(e){drag=true;px=e.clientX});
-addEventListener('pointerup',function(){drag=false});
-addEventListener('pointermove',function(e){if(drag){rot+=(e.clientX-px)*.01;px=e.clientX}});
-function body(cx,cy,s){
- var blue=suit==='blue',col=blue?'rgba(74,123,181,0.88)':'rgba(10,10,16,0.96)';
- var sway=Math.sin(t*.7)*5,bob=Math.sin(t*1.15)*6,turn=1-Math.abs(Math.sin(rot))*.25;
- x.save();x.translate(cx+sway,cy+bob);x.scale(s*turn,s);
- x.strokeStyle=col;x.lineCap='round';x.lineWidth=26;
- x.beginPath();x.moveTo(-38,-150);x.quadraticCurveTo(-78,-80,-72,10);x.stroke();
- x.beginPath();x.moveTo(38,-150);x.quadraticCurveTo(78,-80,72,10);x.stroke();
- x.fillStyle=col;x.beginPath();x.moveTo(0,-238);
- x.bezierCurveTo(28,-238,40,-218,38,-196);x.bezierCurveTo(36,-180,26,-172,22,-164);
- x.bezierCurveTo(50,-156,60,-138,58,-108);x.bezierCurveTo(56,-64,50,-30,44,-6);
- if(blue){var ts=Math.sin(t*1.2)*12;
-  x.bezierCurveTo(54,44,30,92,14+ts,132);x.bezierCurveTo(4,160,-18,168,-6+ts,190);
-  x.bezierCurveTo(-34,146,-50,40,-44,-6);
- }else{var st=Math.sin(t*2.1)*12;
-  x.bezierCurveTo(42,22,38,58,36-st,104);x.lineTo(12-st,104);
-  x.bezierCurveTo(14,64,8,42,0,30);x.bezierCurveTo(-8,42,-14,64,-12+st,104);
-  x.lineTo(-36+st,104);x.bezierCurveTo(-38,58,-42,22,-44,-6);
- }
- x.bezierCurveTo(-50,-30,-56,-64,-58,-108);x.bezierCurveTo(-60,-138,-50,-156,-22,-164);
- x.bezierCurveTo(-26,-172,-36,-180,-38,-196);x.bezierCurveTo(-40,-218,-28,-238,0,-238);
- x.closePath();x.fill();
- if(blue){x.fillStyle='#fff';x.beginPath();x.arc(0,-104,7,0,7);x.fill();
-  if(engineering){x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=2;x.setLineDash([6,6]);
-   x.beginPath();x.moveTo(-20,-6);x.lineTo(-22,70);x.lineTo(-8,140);x.stroke();
-   x.beginPath();x.moveTo(20,-6);x.lineTo(22,70);x.lineTo(8,140);x.stroke();x.setLineDash([])}
- }else{var g=x.createLinearGradient(-55,-160,55,-30);
-  g.addColorStop(0,'#7b2cff');g.addColorStop(.5,'#2266ff');g.addColorStop(1,'#00e676');
-  x.strokeStyle=g;x.lineWidth=19;x.beginPath();x.moveTo(-52,-152);x.lineTo(54,-38);x.stroke();}
- x.fillStyle=blue?'#fff':'#00e676';
- x.beginPath();x.ellipse(-13,-204,8,3,-.4,0,7);x.fill();
- x.beginPath();x.ellipse(13,-204,8,3,.4,0,7);x.fill();x.restore();
-}
-function brainTess(bx,by,s){
- if(!brainOn)return;var c=linkColor(mastery);
- x.strokeStyle='rgba(74,123,181,.4)';x.lineWidth=1;
- for(var i=0;i<7;i++){var a=i/7*Math.PI*2;x.beginPath();x.moveTo(bx,by+52*s);
-  x.lineTo(W/2+Math.cos(a)*W*.38,H*.88+Math.sin(a)*26);x.stroke()}
- x.strokeStyle=c;x.globalAlpha=.35+hyper*.6;
- for(var j=0;j<24;j++){var oy=(j-12)*2.2;x.beginPath();x.moveTo(bx-48*s,by+oy);
-  x.quadraticCurveTo((bx+W*.36)/2,by+oy*1.6,W*.36+24,H*.30+oy*.4);x.stroke()}
- x.globalAlpha=1;x.save();x.translate(bx,by);x.scale(s,s);
- [-1,1].forEach(function(side){
-  x.fillStyle='rgba(47,79,115,.95)';x.beginPath();x.ellipse(side*20,0,24,30,0,0,7);x.fill();
-  x.strokeStyle='#4A7BB5';x.lineWidth=2.4;
-  for(var k=0;k<14;k++){x.beginPath();
-   x.arc(side*20+Math.sin(k*2.4)*13,Math.cos(k*1.9)*19,7+(k%4)*2,k,k+3.6);x.stroke()}
- });
- x.fillStyle='rgba(47,79,115,.95)';x.beginPath();x.ellipse(0,30,24,11,0,0,7);x.fill();
- x.strokeStyle='#4A7BB5';x.lineWidth=6;x.beginPath();x.moveTo(0,34);x.lineTo(4,52);x.stroke();
- x.restore();
- function cube(cx,cy,r,ra){var pts=[];
-  for(var i=0;i<4;i++){var a=ra+i*Math.PI/2+Math.PI/4;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r*.82])}
-  x.strokeStyle=c;x.lineWidth=1.6;x.beginPath();
-  pts.forEach(function(p,i){i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();x.stroke();return pts}
- var outer=cube(bx,by,66*s,t*.25),inner=cube(bx,by,42*s,-t*.45);
- x.strokeStyle=c;for(var q=0;q<4;q++){x.beginPath();
-  x.moveTo(outer[q][0],outer[q][1]);x.lineTo(inner[q][0],inner[q][1]);x.stroke()}
- x.fillStyle='#fff';x.font='bold 12px Arial';x.textAlign='center';
- x.fillText('BRAIN 🔗 TESSERACT',bx,by-78*s);
-}
-var last=performance.now();
-function frame(now){requestAnimationFrame(frame);
- var dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
- hyper+=(hyperTarget-hyper)*dt*2;
- if(hyper>.5){mastery=Math.min(100,mastery+dt*.6);drawChain()}
- x.fillStyle=suit==='shadow'?'#0a0618':'#05070d';x.fillRect(0,0,W,H);
- for(var i=0;i<110;i++){var a=(i*137.5)%360*Math.PI/180;
-  var r=(i*53+t*(25+hyper*420))%(Math.max(W,H)*.7);
-  var sx=W/2+Math.cos(a)*r,sy=H/2+Math.sin(a)*r*.7,len=2+hyper*r*.15;
-  x.strokeStyle='rgba(160,190,255,'+(.3+hyper*.7)+')';x.lineWidth=1+hyper*2;
-  x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+Math.cos(a)*len,sy+Math.sin(a)*len*.7);x.stroke()}
- x.fillStyle='#14263c';x.beginPath();x.ellipse(W/2,H*1.18,W*.72,H*.42,0,0,7);x.fill();
- x.strokeStyle=linkColor(mastery);x.lineWidth=2;x.beginPath();x.ellipse(W/2,H*.88,W*.42,30,0,0,7);x.stroke();
- x.fillStyle='#bcd';x.font='12px Arial';x.textAlign='center';
- x.fillText('universe atmosphere 🔗 attachment',W/2,H*.88+48);
- if(suit==='shadow'){x.fillStyle='rgba(90,40,160,.18)';
-  for(var m=0;m<18;m++){x.beginPath();x.ellipse((m*97+t*12)%W,H*.25+(m%6)*52,70,18,0,0,7);x.fill()}}
- body(W*.36,H*.52,Math.min(W,H)/430*zoom);
- brainTess(W*.76,H*.30,Math.min(W,H)/430*zoom);
- x.fillStyle='#fff';x.font='bold 16px Arial';
- x.fillText(suit==='blue'?'BLUE SOUL SUIT':'SHADOW SUIT - DREAMSCAPE',W*.36,28);
- if(hyper>.05)x.fillText('HYPERSPACE x'+(1+hyper*9).toFixed(1),W/2,52);
- x.font='bold 13px Arial';x.fillText('🔭 Range '+rangeLevel+' '+levels[rangeLevel-1][0],W*.76,28);
-}
-requestAnimationFrame(frame);
+var S=JSON.parse(localStorage.getItem('jack3d')||'{"exp":1250,"bond":35,"mode":"jack","tokens":0,"keys":0,"candles":0,"log":[]}');
+var out=document.getElementById('out');
+function hero(){return S.mode=='jack'?'JACK':'PEARO'}
+function brain(){return S.mode=='jack'?'NOVA':'PEARL'}
+function saveAll(){localStorage.setItem('jack3d',JSON.stringify(S));drawHud()}
+function drawHud(){hud.textContent=hero()+' Level '+(Math.floor(S.exp/500)+1)+' | EXP '+S.exp+' | 🪙'+S.tokens+' 🔑'+S.keys+' 🕯️'+S.candles;
+bond.textContent='💠 BOND '+brain()+': '+S.bond+'/100 - She sees, you act';
+modeBtn.textContent=S.mode=='jack'?'🍐 PEARO MODE':'🧭 JACK MODE';log.innerHTML=S.log.slice(0,6).join('<br>')}
+function gain(n,m){S.exp+=n;if(m)S.log.unshift(m);saveAll()}
+function speak(who,text,pitch){out.textContent=who+': '+text;
+if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.pitch=pitch||1.2;speechSynthesis.speak(u)}}
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x021826);
+var camera=new THREE.PerspectiveCamera(65,innerWidth/(innerHeight*.5),.1,1000);
+var renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight*.5);
+dive.appendChild(renderer.domElement);scene.add(new THREE.AmbientLight(0xffffff,.85));
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x064e3b}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+var jack=new THREE.Mesh(new THREE.SphereGeometry(.8,24,24),new THREE.MeshStandardMaterial({color:0x2ee6a8}));
+jack.position.y=1.4;scene.add(jack);
+var nova=new THREE.Mesh(new THREE.SphereGeometry(.7,24,24),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.75}));
+nova.position.set(2.5,2.6,-2);scene.add(nova);
+function spawnBox(color){var b=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.2,1.4),new THREE.MeshStandardMaterial({color:color||Math.random()*0xffffff}));
+b.position.set(jack.position.x+2,1.1,jack.position.z-3);scene.add(b);return b}
+spawnBox(0xffd700);spawnBox(0xff8800);spawnBox(0x38bdf8);camera.position.set(0,7,11);
+function animate(){requestAnimationFrame(animate);nova.position.y=2.6+Math.sin(Date.now()/400)*.35;
+camera.position.x=jack.position.x;camera.position.z=jack.position.z+11;
+camera.lookAt(jack.position.x,1.5,jack.position.z-4);renderer.render(scene,camera)}animate();
+var JACK={S:S,out:out,scene:scene,jack:jack,nova:nova,THREE:THREE,gain:gain,speak:speak,spawnBox:spawnBox};
+function makeReactiveButton(comp){var active=false,toolObject=null;
+var b=document.createElement('button');b.className='compBtn';b.textContent=comp.label;
+b.onclick=function(){active=!active;b.classList.toggle('active',active);
+b.textContent=active?comp.label+': ACTIVE':comp.label;
+if(active){toolObject=spawnBox(comp.color||0x2ee6a8);toolObject.scale.set(1.6,1.6,1.6);
+var result='';try{if(comp.onActivate)result=comp.onActivate(JACK)||''}catch(e){result='Error: '+e}
+S.bond=Math.min(100,S.bond+2);gain(comp.exp||30,comp.label+' activated');
+speak(brain(),comp.label+' active. Tool highlighted in the world.',1.45);
+out.textContent=comp.label+' ACTIVE\n'+result;
+}else{if(toolObject){scene.remove(toolObject);toolObject=null}
+try{if(comp.onDeactivate)comp.onDeactivate(JACK)}catch(e){}
+out.textContent=comp.label+' OFF';speak(brain(),comp.label+' deactivated.',1.45);saveAll()}};
+document.getElementById('componentButtons').appendChild(b);return b}
+var DEFAULT_COMPONENTS={
+TokenButton:`{label:"🪙 TOKEN TOOL",color:0xffd700,exp:30,onActivate:function(J){J.S.tokens++;return "Tokens: "+J.S.tokens}}`,
+KeyGate:`{label:"🔑 KEY GATE",color:0xff8800,exp:25,onActivate:function(J){J.S.keys++;return "Keys: "+J.S.keys}}`,
+CandleAltar:`{label:"🕯️ CANDLE ALTAR",color:0xffdd88,exp:20,onActivate:function(J){J.S.candles++;J.scene.background=new J.THREE.Color(0x221133);return "Candles: "+J.S.candles},onDeactivate:function(J){J.scene.background=new J.THREE.Color(0x021826)}}`,
+BrainScan:`{label:"💠 BRAIN SCAN + PING",color:0x38bdf8,exp:25,onActivate:function(J){return "NOVA scanned the cave. Gold path lit."}}`,
+QuestEngine:`{label:"🎯 AUTO QUEST",color:0xaa66ff,exp:20,onActivate:function(J){var q=["Find the Key Gate","Light 3 Candles","Ping the Signal Tower","Code a box into the world","Fetch the internet"];return "QUEST: "+q[Math.floor(Math.random()*q.length)]}}`,
+PhoneTower:`{label:"📞 PHONE TOWER",color:0x22c55e,exp:10,onActivate:function(J){setTimeout(function(){location.href="tel:"},600);return "Opening phone..."}}`};
+function getComponents(){var saved=localStorage.getItem('jackComponentsV2');
+if(!saved){localStorage.setItem('jackComponentsV2',JSON.stringify(DEFAULT_COMPONENTS));return DEFAULT_COMPONENTS}return JSON.parse(saved)}
+function loadComponents(){document.getElementById('componentButtons').innerHTML='';
+var comps=getComponents();Object.keys(comps).forEach(function(name){
+try{makeReactiveButton(eval('('+comps[name]+')'))}catch(e){out.textContent='Component '+name+' error: '+e}})}
+function installComponent(){var comps=getComponents();comps[compName.value.trim()]=compCode.value.trim();
+localStorage.setItem('jackComponentsV2',JSON.stringify(comps));loadComponents();
+out.textContent='Installed permanently: '+compName.value+'. Refresh, it rebuilds itself.';gain(40,'Installed component')}
+function listComponents(){out.textContent='Components: '+Object.keys(getComponents()).join(', ')}
+function clearComponents(){localStorage.removeItem('jackComponentsV2');loadComponents();out.textContent='Reset components.'}
+function move(x,z){jack.position.x+=x;jack.position.z+=z;gain(5,hero()+' moved')}
+document.addEventListener('keydown',function(e){if(e.key=='ArrowUp'||e.key=='w')move(0,-1);
+if(e.key=='ArrowDown'||e.key=='s')move(0,1);if(e.key=='ArrowLeft'||e.key=='a')move(-1,0);
+if(e.key=='ArrowRight'||e.key=='d')move(1,0)});
+function fullDive(){if(dive.requestFullscreen)dive.requestFullscreen();renderer.setSize(innerWidth,innerHeight);
+speak(brain(),'Full dive engaged. Virtual immersion kit online. I am beside you, '+hero()+'.',1.45);S.bond+=5;gain(30,'Full dive')}
+function wakeBrain(){S.bond+=3;speak(brain(),hero()+', I see the cave and you. I cannot touch the world. You are my hands.',1.45);saveAll()}
+function switchMode(){S.mode=S.mode=='jack'?'pearo':'jack';jack.material.color.set(S.mode=='jack'?0x2ee6a8:0xa3e635);
+speak(brain(),hero()+' mode online. Crew personalized.',1.35);saveAll()}
+function act(name,n){if(name=='KEY')S.keys++;if(name=='CANDLE')S.candles++;if(name=='ZOOM')camera.position.y=12;
+speak(brain(),name+' complete.',1.4);S.bond+=2;gain(n,name)}
+function joke(){speak(hero(),'I phased through the wall. It now respects my boundaries.',1.2);gain(10,'Joke')}
+function talk(){var m=document.getElementById('msg').value||'hello';speak(hero(),m,1.15);
+setTimeout(function(){speak(brain(),'I heard you. We build this life together.',1.45)},1600);gain(10,'Talk')}
+function listen(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){out.textContent='Use Chrome for voice.';return}
+var r=new R();r.onresult=function(e){document.getElementById('msg').value=e.results[0][0].transcript;talk()};r.start();out.textContent='Listening...'}
+function runCode(){try{eval(document.getElementById('code').value);gain(20,'Ran code')}catch(e){out.textContent='CODE ERROR: '+e}}
+async function fetchNet(){out.textContent='Fetching...';
+try{var r=await fetch(document.getElementById('url').value);out.textContent=await r.text();gain(15,'Fetched internet')}
+catch(e){out.textContent='FETCH ERROR: '+e}}
+function locateMe(){navigator.geolocation.getCurrentPosition(function(p){
+out.textContent='Location: '+p.coords.latitude+', '+p.coords.longitude;gain(15,'Located')},
+function(e){out.textContent='LOCATION ERROR: '+e.message})}
+drawHud();loadComponents();
 </script></body></html>
