@@ -19,7 +19,7 @@ button.active{background:#ffd700;color:#111}#out{font-size:16px;margin:4px}
 @media(max-width:760px){#right{width:172px;font-size:11px}#left{width:142px;font-size:11px}#state,#title,#term{display:none}#conscience{top:auto;bottom:180px;width:200px;font-size:11px}}
 </style></head><body>
 <canvas id="renderCanvas"></canvas>
-<div id="title" class="panel">JACK EARTH WORKSPACE<br><small>WHOLE EARTH • FLUSH PLOTS • LOT INTELLIGENCE</small></div>
+<div id="title" class="panel">JACK EARTH WORKSPACE<br><small>LAND LOT STANDARD • EXISTENCE LAYERS • FOOTPATH READOUT</small></div>
 <div id="left" class="panel"><b>📷 VIRTUAL CAMERA</b><br>1ST PERSON LIVE<br><br><br><br>MOON AI LIVE<br><br><br><br>
 <b>📍 GPS / SOFTCAM</b><br>
 <button onclick="useLocation()">📍 MY GPS</button><button onclick="useCamera()">📷 CAMERA</button>
@@ -31,20 +31,23 @@ button.active{background:#ffd700;color:#111}#out{font-size:16px;margin:4px}
 <div id="term" class="panel">LANGUAGE TERMINAL<br>
 <input id="cmd" placeholder="Move Jack through the arch" onkeydown="if(event.key=='Enter')runCmd()">
 <div id="termOut">Interpret &gt; Plan &gt; Test &gt; Approve &gt; Apply</div></div>
-<div id="bar"><div id="out">🌑 Moon FOV omnipotent, touch-drag scan lot</div>
+<div id="bar"><div id="out">🗺️ Land lot layers: streets signs traffic lights footpath</div>
 <button onclick="setView('earth')">🌍 EARTH</button><button onclick="setView('plot')">🗺️ PLOT</button>
+<button onclick="setView('object')">🔄 OBJECT VIEW</button>
 <button id="bShadow" onclick="setForm('shadow')">🌑 SHADOW</button>
 <button id="bCreator" onclick="setForm('creator')">🔵 CREATOR</button>
 <button onclick="goArch()">🚶 THROUGH ARCH</button><button onclick="replay()">👣 REPLAY</button>
 <button onclick="setDepth('NEAR')">👁️ NEAR</button><button onclick="setDepth('MID')">👁️ MID</button>
-<button onclick="setDepth('FAR')">👁️ FAR</button><button onclick="setDepth('ALL')">🌑 ALL DEPTH</button><br>
+<button onclick="setDepth('FAR')">👁️ FAR</button><button onclick="setDepth('ALL')">🌑 ALL DEPTH</button>
+<button onclick="changeForce(-.1)">FORCE -</button><button onclick="changeForce(.1)">FORCE +</button><br>
 <button ontouchstart="key('w',1)" ontouchend="key('w',0)" onmousedown="key('w',1)" onmouseup="key('w',0)">⬆️</button>
 <button ontouchstart="key('a',1)" ontouchend="key('a',0)" onmousedown="key('a',1)" onmouseup="key('a',0)">⬅️</button>
 <button ontouchstart="key('s',1)" ontouchend="key('s',0)" onmousedown="key('s',1)" onmouseup="key('s',0)">⬇️</button>
 <button ontouchstart="key('d',1)" ontouchend="key('d',0)" onmousedown="key('d',1)" onmouseup="key('d',0)">➡️</button>
 </div>
 <script>
-var PLOT={id:'PLOT-0001',originLat:0,originLon:0,widthM:1000,depthM:1000};
+var PLOT={id:'PLOT-0001',originLat:0,originLon:0,widthM:1000,depthM:1000,
+ standard:'LAND-LOT-STANDARD-v1',layers:['earth','plot','street','sign','traffic','streetlight','footpath','house','tree','leaf','arch','character','moon','brain']};
 function xyzToGPS(x,z){return{lat:PLOT.originLat+z/111320,lon:PLOT.originLon+x/(111320*(Math.cos(PLOT.originLat*Math.PI/180)||1))}}
 function gpsDist(a,b){var R=6371000,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180;
  var h=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;
@@ -127,8 +130,65 @@ for(var gx=-3;gx<=3;gx++)for(var gz=-2;gz<=2;gz++){
 }
 box('selectedSoil',14,.34,9,0,-.12,0,rockMat);
 var selectedGrass=box('selectedGrass',14,.24,9,0,.16,0,grassMat);
+// EXISTENCE LAYERS: streets, signs, traffic, street lights
+var streetMat=mat('streetMat',.08,.09,.11,.92),lineMat=mat('lineMat',1,.9,.35,.5,0,null,new BABYLON.Color3(.65,.5,.08));
+var silhouetteMat=mat('silhouette',.02,.04,.07,.85);silhouetteMat.alpha=.82;
+box('street',14,.06,1.15,0,.31,-4.05,streetMat);
+box('street',14,.06,1.15,0,.31,4.05,streetMat);
+box('street',1.15,.06,9,-6.85,.31,0,streetMat);
+box('street',1.15,.06,9,6.85,.31,0,streetMat);
+for(var i=0;i<18;i++){
+ box('streetLine',.42,.025,.07,-6.5+i*.76,.355,-4.05,lineMat);
+ box('streetLine',.42,.025,.07,-6.5+i*.76,.355,4.05,lineMat);
+}
+var poleMat=mat('pole',.22,.26,.3,.45,.6);
+function sign(x,z,ry,color){
+ var g=new BABYLON.TransformNode('signGroup',scene);g.position.set(x,.28,z);g.rotation.y=ry;
+ cyl('signPole',.045,.045,1.15,0,.58,0,poleMat,g);
+ box('sign',.62,.42,.045,0,1.28,0,mat('signMat'+x+z,color[0],color[1],color[2],.45,0,null,new BABYLON.Color3(color[0]*.35,color[1]*.35,color[2]*.35)),g);
+ return g;
+}
+sign(-6.2,-3.25,.2,[.1,.75,.25]);sign(-3,-3.25,0,[.1,.45,1]);sign(0,-3.25,0,[1,.75,.1]);
+sign(3,3.25,Math.PI,[1,.25,.2]);sign(6.2,3.25,Math.PI,[.65,.3,1]);sign(-6.2,3.25,Math.PI,[.1,.85,.8]);
+var trafficLights=[];
+function trafficLight(x,z,ry){
+ var g=new BABYLON.TransformNode('trafficGroup',scene);g.position.set(x,.28,z);g.rotation.y=ry;
+ cyl('trafficPole',.055,.055,1.65,0,.82,0,poleMat,g);
+ box('trafficBox',.28,.78,.22,0,1.82,0,silhouetteMat,g);
+ var lights=[];
+ [[1,.08,.05,.62],[1,.72,.08,0],[.08,1,.28,-.62]].forEach(function(c,i){
+  var m=mat('traffic'+x+z+i,c[0],c[1],c[2],.2,0,null,new BABYLON.Color3(c[0],c[1],c[2]));
+  lights.push(sphere('trafficLight',.17,0,1.82+c[3]*.42,.13,m,g));
+ });
+ trafficLights.push(lights);return g;
+}
+trafficLight(-6.25,-3.35,.4);trafficLight(6.25,-3.35,-.4);trafficLight(-6.25,3.35,2.7);trafficLight(6.25,3.35,-2.7);
+function streetLight(x,z){
+ var g=new BABYLON.TransformNode('streetLightGroup',scene);g.position.set(x,.28,z);
+ cyl('streetLightPole',.05,.06,2.05,0,1.02,0,poleMat,g);
+ box('streetLightArm',.62,.06,.06,.28,2.05,0,poleMat,g);
+ sphere('streetLight',.22,.58,2.0,0,mat('lamp'+x+z,1,.86,.45,.18,0,null,new BABYLON.Color3(1,.78,.3)),g);
+ return g;
+}
+[[-5.5,-3.45],[-2.5,-3.45],[.5,-3.45],[3.5,-3.45],[6,-3.45],
+ [-5.5,3.45],[-2.5,3.45],[.5,3.45],[3.5,3.45],[6,3.45]].forEach(function(p){streetLight(p[0],p[1])});
+// FOOTPATH color readout system
 var pathMesh=box('path',13,.07,1.42,0,.3,0,pathMat);
-for(var i=0;i<30;i++){var st=cyl('stepStone',.6,.7,.075,-6.45+i*.45,.355,i%2?.29:-.29,stoneMat);st.scaling.z=.78}
+var footpathSegments=[],pathColors={
+ progression:mat('pathProgress',.08,.95,.35,.35,0,null,new BABYLON.Color3(.03,.75,.2)),
+ perfect:mat('pathPerfect',1,.82,.08,.3,0,null,new BABYLON.Color3(.85,.62,.03)),
+ current:mat('pathCurrent',.1,.9,1,.25,0,null,new BABYLON.Color3(.04,.7,.95)),
+ certainty:mat('pathCertainty',.35,.55,1,.3,0,null,new BABYLON.Color3(.12,.3,.95)),
+ noTravel:mat('pathNoTravel',1,.08,.08,.45,0,null,new BABYLON.Color3(.75,.02,.02))
+};
+pathColors.noTravel.alpha=.34;
+for(var i=0;i<26;i++){
+ var seg=box('footpathSegment',.46,.045,.72,-6.25+i*.5,.375,0,pathColors.perfect);
+ footpathSegments.push(seg);
+ box('noTravelZone',.46,.035,.28,-6.25+i*.5,.365,.92,pathColors.noTravel);
+ box('noTravelZone',.46,.035,.28,-6.25+i*.5,.365,-.92,pathColors.noTravel);
+}
+for(var i=0;i<30;i++){var st=cyl('stepStone',.6,.7,.075,-6.45+i*.45,.405,i%2?.29:-.29,stoneMat);st.scaling.z=.78}
 function house(x,z,ry){
  var g=new BABYLON.TransformNode('house',scene);g.position.set(x,.28,z);g.rotation.y=ry;
  box('walls',1.7,1.15,1.35,0,.58,0,houseMat,g);
@@ -197,32 +257,31 @@ var moonRings=[];
  ring.material=mat('ring'+i,c[0],c[1],c[2],.18,0,null,new BABYLON.Color3(c[0]*.75,c[1]*.75,c[2]*.75));
  moonRings.push(ring);
 });
-// MOON OMNIPOTENT FOV / DEPTH CONTROL / TOUCH SCAN
 var moonYaw=0,moonPitch=0,moonDepthMode='ALL',touchScan=null;
+var objectPanYaw=0,objectPanPitch=0,mainForce=1,lastDepthM=0,depthSpeed=0;
 var THREE_INCH_M=0.0762;
 function in3(m){return (m/THREE_INCH_M).toFixed(1)+' x 3in'}
-var fovMat=mat('moonFov',.35,.8,1,.12,0,null,new BABYLON.Color3(.08,.45,.85));
-fovMat.alpha=.14;
+function changeForce(d){mainForce=Math.max(.1,Math.min(3,mainForce+d));out.textContent='Main control force '+mainForce.toFixed(1)}
+var fovMat=mat('moonFov',.35,.8,1,.12,0,null,new BABYLON.Color3(.08,.45,.85));fovMat.alpha=.14;
 var moonFov=cyl('moonFovCone',.08,2.6,7,0,0,3.5,fovMat,moon);
 moonFov.rotation.x=Math.PI/2;moonFov.receiveShadows=false;
+function panInput(dx,dy){
+ if(viewMode=='object'){objectPanYaw+=dx*.008;
+  objectPanPitch=Math.max(-.7,Math.min(.7,objectPanPitch+dy*.005));
+  out.textContent='🔄 Object View panning, capturing Jack measurement';
+ }else{moonYaw+=dx*.008;
+  moonPitch=Math.max(-.7,Math.min(.7,moonPitch+dy*.005));
+  out.textContent='🌑 Moon curvature scanning lot by touch';}
+}
 canvas.addEventListener('touchstart',function(e){touchScan={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
-canvas.addEventListener('touchmove',function(e){
- if(!touchScan)return;
- moonYaw+=(e.touches[0].clientX-touchScan.x)*.008;
- moonPitch=Math.max(-.7,Math.min(.7,moonPitch+(e.touches[0].clientY-touchScan.y)*.005));
- touchScan={x:e.touches[0].clientX,y:e.touches[0].clientY};
- out.textContent='🌑 Moon scanning lot by touch';
-},{passive:true});
+canvas.addEventListener('touchmove',function(e){if(!touchScan)return;
+ panInput(e.touches[0].clientX-touchScan.x,e.touches[0].clientY-touchScan.y);
+ touchScan={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
 canvas.addEventListener('mousedown',function(e){touchScan={x:e.clientX,y:e.clientY}});
-canvas.addEventListener('mousemove',function(e){
- if(!touchScan||e.buttons!=1)return;
- moonYaw+=(e.clientX-touchScan.x)*.008;
- moonPitch=Math.max(-.7,Math.min(.7,moonPitch+(e.clientY-touchScan.y)*.005));
- touchScan={x:e.clientX,y:e.clientY};
-});
+canvas.addEventListener('mousemove',function(e){if(!touchScan||e.buttons!=1)return;
+ panInput(e.clientX-touchScan.x,e.clientY-touchScan.y);touchScan={x:e.clientX,y:e.clientY};});
 addEventListener('mouseup',function(){touchScan=null});
 function setDepth(m){moonDepthMode=m;out.textContent='Moon depth control: '+m}
-// JACK
 var jack=new BABYLON.TransformNode('jack',scene);
 jack.position.set(-4.5,.34,0);jack.rotation.y=Math.PI/2;
 var skinMat=mat('skin',.27,.46,.7,.34,.06),darkMat=mat('dark',.035,.045,.065,.28,.35);
@@ -267,14 +326,18 @@ var tailGroup=new BABYLON.TransformNode('tailGroup',scene);tailGroup.parent=jack
 var band=BABYLON.MeshBuilder.CreateTorus('band',{diameter:.82,thickness:.085,tessellation:56},scene);
 band.parent=jack;band.position.y=1.3;band.rotation.set(1.22,0,.62);
 band.material=mat('bandMat',.08,1,.78,.16,0,null,new BABYLON.Color3(.05,.9,.62));add(band);
-// REGISTRY + LEAF BUILDER
-var OBJECTS=[],serialCounter=1000;
+var beamMat=mat('measureBeam',1,.85,.2,.12,0,null,new BABYLON.Color3(.95,.72,.08));beamMat.alpha=.75;
+var measureBeam=cyl('measureBeam',.025,.025,1,0,2,0,beamMat);measureBeam.receiveShadows=false;
+// REGISTRY + LEAF BUILDER + FORESHADOW UPDATE SYSTEM
+var OBJECTS=[],serialCounter=1000,UPDATE_SYSTEM={registered:true,foreshadow:true,staged:{}};
 function registerObject(type,name,mesh,desc,w,h,d){
  var id=type.toUpperCase()+'-'+(++serialCounter);
  var pos=mesh.getAbsolutePosition?mesh.getAbsolutePosition():mesh.position;
  var gps=xyzToGPS(pos.x*71.4,pos.z*111.1);
- var obj={serial:id,type:type,name:name,mesh:mesh,desc:desc,widthM:w,heightM:h,depthM:d,lat:gps.lat,lon:gps.lon,plot:PLOT.id};
- mesh.metadata=obj;OBJECTS.push(obj);return obj;
+ var obj={serial:id,type:type,name:name,mesh:mesh,desc:desc,widthM:w,heightM:h,depthM:d,lat:gps.lat,lon:gps.lon,plot:PLOT.id,
+  update:{filter:'motion>graphics',stagedOptions:['exact-copy','upgraded-copy','motion-variant','detail-variant'],
+  appliedPrior:true,confirmed:false}};
+ mesh.metadata=obj;OBJECTS.push(obj);UPDATE_SYSTEM.staged[id]=obj.update;return obj;
 }
 function buildLeaves(group,count){
  for(var i=0;i<count;i++){
@@ -290,16 +353,24 @@ treeGroups.forEach(function(g){buildLeaves(g,90);registerObject('tree','Tree',g,
 registerObject('jack','Jack directed character',jack,'Creator/Shadow, head-heart-eye system',.9,2.4,.6);
 registerObject('moon','A BOT Moon person Front AI',moon,'black sparkly smiley, omnipotent FOV',.9,.9,.9);
 registerObject('brain','Controller Brain Back AI',brainGroup,'brain cube, library, lot intelligence',1.9,1.9,1.9);
-registerObject('path','Footpath',pathMesh,'footpath, travel route, footprint memory',1000,.07,101);
+registerObject('footpath','Direct footpath readout',pathMesh,'color progression perfect route no-travel certainty',1000,.07,101);
 registerObject('plot','Selected land plot',selectedGrass,'flush Earth plot, GPS coordinated',1000,.24,1000);
 scene.meshes.slice().forEach(function(m){
  if(m.name=='archTop')registerObject('arch','Stone arch segment',m,'stone arch passage frame',43,29,40);
  if(m.name=='walls')registerObject('house','Stone house',m,'house walls roof door windows',121,82,96);
+ if(m.name=='street')registerObject('street','Street layer',m,'street, traffic route, lane lines',1000,.06,82);
+ if(m.name=='sign')registerObject('sign','Sign layer',m,'sign, direction, place meaning',44,30,3);
+ if(m.name=='trafficLight')registerObject('traffic','Traffic light',m,'traffic system red yellow green',12,12,12);
+ if(m.name=='streetLight')registerObject('streetlight','Street light',m,'street light, night visibility',16,16,16);
+ if(m.name=='footpathSegment')registerObject('footpathseg','Footpath segment',m,'color readout segment',33,.05,51);
  if(m.name=='bush')registerObject('bush','Bush',m,'built foliage mass',36,26,36);
  if(m.name=='flower')registerObject('flower','Flower',m,'flower detail marker',.09,.09,.09);
 });
 var form=localStorage.getItem('jackForm')||'creator',viewMode='plot';
-function setView(v){viewMode=v;out.textContent=v=='earth'?'🌍 Whole Earth, flush plots, same detail':'🗺️ Selected plot, Jack whole focal point'}
+function setView(v){viewMode=v;
+ out.textContent=v=='earth'?'🌍 Whole Earth collapse, flush plots':
+ v=='object'?'🔄 Object View other side, pan to capture Jack measurement':
+ '🗺️ Selected plot, curvature scan, Jack whole focal point'}
 function setForm(f){form=f;localStorage.setItem('jackForm',f);
  bShadow.classList.toggle('active',f=='shadow');bCreator.classList.toggle('active',f=='creator');
  var c=f=='creator';
@@ -310,22 +381,23 @@ function setForm(f){form=f;localStorage.setItem('jackForm',f);
 }
 var keys={},target=null,footprints=[],distance=0,lastPos=jack.position.clone(),
 stepTimer=0,speedNow=0,replayI=-1,walkPhase=0,stateNum=1,lastSave=0;
-function key(k,v){keys[k]=v;if(v){target=null;replayI=-1;setView('plot')}}
+function key(k,v){keys[k]=v;if(v){target=null;replayI=-1;if(viewMode=='earth')setView('plot')}}
 addEventListener('keydown',function(e){key(e.key.toLowerCase().replace('arrow',''),1);
  if(e.key.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',function(e){key(e.key.toLowerCase().replace('arrow',''),0)});
-function goArch(){setView('plot');target=new BABYLON.Vector3(4.5,.34,0)}
+function goArch(){if(viewMode=='earth')setView('plot');target=new BABYLON.Vector3(4.5,.34,0)}
 function replay(){if(footprints.length){setView('plot');replayI=0}}
 function runCmd(){var t=cmd.value.toLowerCase();
  termOut.innerHTML='Interpret: '+cmd.value+'<br>Plan: Move • Follow • Measure • Remember<br>Test: clear > Approve > Apply';
  if(t.includes('arch'))goArch();if(t.includes('earth'))setView('earth');
- if(t.includes('plot'))setView('plot');if(t.includes('creator'))setForm('creator');
- if(t.includes('shadow'))setForm('shadow');if(t.includes('replay'))replay();
+ if(t.includes('object'))setView('object');if(t.includes('plot'))setView('plot');
+ if(t.includes('creator'))setForm('creator');if(t.includes('shadow'))setForm('shadow');
+ if(t.includes('replay'))replay();
 }
 function addFootprint(){
  var fp=BABYLON.MeshBuilder.CreateDisc('footprint',{radius:.135,tessellation:28},scene);
  fp.rotation.x=Math.PI/2;fp.scaling.y=1.58;
- fp.position.set(jack.position.x,.405,jack.position.z+(footprints.length%2?.17:-.17));
+ fp.position.set(jack.position.x,.425,jack.position.z+(footprints.length%2?.17:-.17));
  fp.material=form=='creator'?mat('fp'+footprints.length,.3,.72,1,.35,0,null,new BABYLON.Color3(.08,.38,.85))
   :mat('fp'+footprints.length,.015,.015,.02,.25,.3);
  var gps=xyzToGPS(jack.position.x*71.4,jack.position.z*111.1);
@@ -353,15 +425,17 @@ function drawMap(){
  var c=document.getElementById('map'),g=c.getContext('2d');
  g.fillStyle='#06182b';g.fillRect(0,0,220,112);
  g.strokeStyle='#2e7fb8';g.strokeRect(8,8,204,96);
+ g.fillStyle='#222';g.fillRect(8,8,204,10);g.fillRect(8,94,204,10);
  g.strokeStyle='rgba(80,180,255,.35)';
  for(var i=1;i<10;i++){g.beginPath();g.moveTo(8+i*20.4,8);g.lineTo(8+i*20.4,104);g.stroke();
   g.beginPath();g.moveTo(8,8+i*9.6);g.lineTo(212,8+i*9.6);g.stroke()}
- g.strokeStyle='#ffd700';g.lineWidth=3;g.beginPath();
+ g.strokeStyle='#ffd700';g.lineWidth=4;g.beginPath();g.moveTo(14,56);g.lineTo(206,56);g.stroke();
+ g.strokeStyle='#2ee66b';g.lineWidth=3;g.beginPath();
  footprints.forEach(function(f,i){var x=110+f.x*13.5,y=56+f.z*10;
   if(i==0)g.moveTo(x,y);else g.lineTo(x,y)});g.stroke();g.lineWidth=1;
  g.fillStyle='#fff';g.fillRect(108,14,4,84);
  g.fillStyle='#33ccff';g.beginPath();g.arc(110+jack.position.x*13.5,56+jack.position.z*10,5,0,7);g.fill();
- g.fillStyle='#dff4ff';g.font='10px Arial';g.fillText(PLOT.id+' 1000m x 1000m',12,20);
+ g.fillStyle='#dff4ff';g.font='10px Arial';g.fillText(PLOT.id+' layers '+PLOT.layers.length,12,20);
 }
 setForm(form);
 scene.registerBeforeRender(function(){
@@ -375,14 +449,14 @@ scene.registerBeforeRender(function(){
   if(move.length()<.16){move.set(0,0,0);target=null}}
  speedNow=0;
  if(move.length()>0){
-  move.normalize();var spd=form=='creator'?2.35:1.85;
+  move.normalize();var spd=(form=='creator'?2.35:1.85)*mainForce;
   jack.position.addInPlace(move.scale(spd*dt));
   jack.position.x=Math.max(-6.6,Math.min(6.6,jack.position.x));
   jack.position.z=Math.max(-3.9,Math.min(3.9,jack.position.z));
   var dy=Math.atan2(move.x,move.z)-jack.rotation.y;
   while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
   jack.rotation.y+=dy*Math.min(1,dt*9);
-  walkPhase+=dt*9;speedNow=spd;
+  walkPhase+=dt*9*mainForce;speedNow=spd;
   distance+=BABYLON.Vector3.Distance(jack.position,lastPos)*71.4;
   stepTimer+=dt;if(stepTimer>.36){addFootprint();stepTimer=0}
  }
@@ -396,8 +470,29 @@ scene.registerBeforeRender(function(){
  headGroup.rotation.x=Math.sin(now/900)*.045+(speedNow?.06:0);
  headGroup.position.x=Math.sin(now/650)*.025;
  heart.scaling.setAll(1+heartPulse*.16);
+ // Traffic cycle, foreshadow update already registered
+ var trafficPhase=Math.floor(now/2200)%3;
+ trafficLights.forEach(function(lights){
+  lights.forEach(function(l,i){l.scaling.setAll(i==trafficPhase?1.45:.72)});
+ });
+ // Footpath color readout: green progression, cyan current, gold perfect ahead, blue certainty near route
+ var pathProgress=Math.max(0,Math.min(1,(jack.position.x+6.5)/13));
+ var offRoute=Math.abs(jack.position.z);
+ var certainty=Math.max(0,Math.min(1,1-offRoute/1.4))*.75+(realPos?.2:.05);
+ footpathSegments.forEach(function(seg,i){
+  var segX=-6.25+i*.5;
+  seg.material=Math.abs(segX-jack.position.x)<.3?pathColors.current:
+   segX<jack.position.x?pathColors.progression:
+   certainty>.82?pathColors.certainty:pathColors.perfect;
+  seg.scaling.y=seg.material==pathColors.current?2.2:1;
+ });
+ var elementsTravelled=jack.position.x<-3?'street/sign/footpath':
+  jack.position.x<0?'footpath/tree/streetlight':
+  jack.position.x<2?'arch/footpath/traffic':'footpath/house/street';
+ // Curvature scan default, collapse earth/object extremes handled by view
+ var curve=Math.sin(now/2600)*.55,curveLift=Math.cos(now/2600)*.35;
  moon.position.set(jack.position.x+1.75,3.15+Math.sin(now/600)*.12,jack.position.z+1.55);
- var moonLookTarget=new BABYLON.Vector3(jack.position.x+Math.sin(moonYaw)*8,1.12-moonPitch*4,jack.position.z+Math.cos(moonYaw)*8);
+ var moonLookTarget=new BABYLON.Vector3(jack.position.x+Math.sin(moonYaw+curve)*8,1.12-moonPitch*4+curveLift,jack.position.z+Math.cos(moonYaw+curve)*8);
  moon.lookAt(moonLookTarget);
  moonFov.scaling.set(1,1,moonDepthMode=='NEAR'?.45:moonDepthMode=='MID'?.75:1.15);
  moonRings.forEach(function(r,i){r.rotation.y+=dt*(.5+i*.13);r.rotation.x+=dt*.18});
@@ -406,19 +501,32 @@ scene.registerBeforeRender(function(){
  neurons.forEach(function(n,i){n.scaling.setAll(Math.sin(now/145+i*2.7)>.18?1.85:.75)});
  brainGroup.rotation.y+=dt*.28;
  brainGroup.position.set(jack.position.x+4.6,5+Math.sin(now/800)*.08,-2.7);
- var desired=viewMode=='earth'?new BABYLON.Vector3(-17,13,20)
-  :new BABYLON.Vector3(jack.position.x-4.7,3.55,jack.position.z+6.3);
- camera.position=BABYLON.Vector3.Lerp(camera.position,desired,.05);
- camera.setTarget(viewMode=='earth'?new BABYLON.Vector3(0,0,-2)
-  :new BABYLON.Vector3(jack.position.x,1.12,jack.position.z));
+ var objectOrigin=new BABYLON.Vector3(0,2.1,0);
+ var objectCamPos=new BABYLON.Vector3(objectOrigin.x+Math.sin(objectPanYaw+curve*.4)*5.8,
+  2.65-objectPanPitch*3+curveLift,objectOrigin.z+Math.cos(objectPanYaw+curve*.4)*5.8);
+ var desired=viewMode=='earth'?new BABYLON.Vector3(-17,13,20):
+  viewMode=='object'?objectCamPos:
+  new BABYLON.Vector3(jack.position.x-4.7+curve*.7,3.55+curveLift,jack.position.z+6.3+Math.cos(now/2600)*.55);
+ camera.position=BABYLON.Vector3.Lerp(camera.position,desired,.06);
+ camera.setTarget(viewMode=='earth'?new BABYLON.Vector3(0,0,-2):
+  new BABYLON.Vector3(jack.position.x,1.12,jack.position.z));
+ var jackHeartWorld=new BABYLON.Vector3(jack.position.x,jack.position.y+1.52,jack.position.z);
+ var beamMid=objectOrigin.add(jackHeartWorld).scale(.5);
+ var beamVec=jackHeartWorld.subtract(objectOrigin),beamLen=beamVec.length();
+ measureBeam.position.copyFrom(beamMid);
+ measureBeam.scaling.set(mainForce,beamLen,mainForce);
+ measureBeam.lookAt(jackHeartWorld);measureBeam.rotation.x+=Math.PI/2;
+ measureBeam.setEnabled(viewMode=='object');
  var fwd=new BABYLON.Vector3(Math.sin(jack.rotation.y),0,Math.cos(jack.rotation.y));
  cam1.position.set(jack.position.x,jack.position.y+2.14,jack.position.z);
  cam1.setTarget(cam1.position.add(fwd).add(new BABYLON.Vector3(0,-.16,0)));
- camMoon.position.copyFrom(moon.position);
- camMoon.setTarget(moonLookTarget);
+ camMoon.position.copyFrom(moon.position);camMoon.setTarget(moonLookTarget);
  stateNum=jack.position.x<-2?1:jack.position.x<-.45?2:jack.position.x<=.45?3:4;
  var jackGPS=xyzToGPS(jack.position.x*71.4,jack.position.z*111.1),archGPS=xyzToGPS(0,0);
  var distArch=gpsDist(jackGPS,archGPS),bearArch=bearing(jackGPS,archGPS);
+ var depthM=beamLen*71.4;
+ depthSpeed=dt>0?(depthM-lastDepthM)/dt:0;lastDepthM=depthM;
+ var windageM=jack.position.z*111.1,tension=(depthM/100)*mainForce;
  var camDir=camera.getDirection(new BABYLON.Vector3(0,0,1));
  var moonDir=moonLookTarget.subtract(moon.position).normalize();
  var visibleAll=OBJECTS.map(function(o){
@@ -426,6 +534,9 @@ scene.registerBeforeRender(function(){
   var to=p.subtract(camera.position),dist=to.length();
   var dot=BABYLON.Vector3.Dot(camDir,to.clone().normalize());
   var moonDot=BABYLON.Vector3.Dot(moonDir,p.subtract(moon.position).normalize());
+  // Silhouette standard moderate distance, peripheral focalization
+  if(o.mesh.material&&dist>9&&dist<16&&o.type!='jack')o.mesh.visibility=.72;
+  else if(o.mesh.visibility!=undefined)o.mesh.visibility=1;
   return{o:o,dist:dist,dot:dot,moonDot:moonDot,center:Math.abs(dot-1)+Math.abs(moonDot-1)*.5};
  }).filter(function(v){return v.dot>.62||v.moonDot>.72});
  var visible=visibleAll.filter(function(v){
@@ -438,48 +549,48 @@ scene.registerBeforeRender(function(){
   mid:visibleAll.filter(function(v){return v.dist>=6&&v.dist<13}).length,
   far:visibleAll.filter(function(v){return v.dist>=13}).length};
  var focal=visible[0]?visible[0].o:null;
+ if(focal)focal.update.confirmed=true;
  var phrase=visible.slice(0,7).map(function(v){return v.o.serial}).join(' > ');
  var confidence=Math.min(.99,.55+visibleAll.length/OBJECTS.length*.35+(realPos?.09:0));
  var lotIntel={lotIntelligence:'LOT-INTEL-'+String(LOT_FEATURES.length+1).padStart(4,'0'),
-  plot:PLOT.id,identifiedCount:OBJECTS.length,visibleCount:visible.length,
-  focal:focal?focal.serial:null,serialPhrase:visible.slice(0,12).map(function(v){return v.o.serial}),
-  moonDirection:{yawDeg:+(moonYaw*57.3).toFixed(0),pitchDeg:+(moonPitch*57.3).toFixed(0),depthMode:moonDepthMode},
+  plot:PLOT.id,standard:PLOT.standard,layers:PLOT.layers,identifiedCount:OBJECTS.length,
+  visibleCount:visible.length,focal:focal?focal.serial:null,
+  serialPhrase:visible.slice(0,12).map(function(v){return v.o.serial}),
+  updateSystem:{registered:true,foreshadow:true,stagedCount:Object.keys(UPDATE_SYSTEM.staged).length,
+   focalConfirmed:focal?focal.update.confirmed:false},
+  footpath:{progress:+(pathProgress*100).toFixed(1),perfectRoute:'gold/blue centerline',
+   noTravel:'red side zones',elementsTravelled:elementsTravelled,certainty:+(certainty*100).toFixed(0)},
+  objectView:{windageM:+windageM.toFixed(1),depthM:+depthM.toFixed(1),depthSpeedMps:+depthSpeed.toFixed(1),
+   tension:+tension.toFixed(2),mainForce:mainForce},
   numerology:{jackArchDistanceM:+distArch.toFixed(1),bearingDeg:+bearArch.toFixed(0),
-   travelM:+distance.toFixed(1),leafObjects:OBJECTS.filter(function(o){return o.type=='leaf'}).length,
-   smallestUnitM:THREE_INCH_M,lotUnits3in:+(1000/THREE_INCH_M).toFixed(1),
-   jackUnits3in:+(2.4/THREE_INCH_M).toFixed(1),confidence:+confidence.toFixed(2)},
-  motivator:'IDENTIFY > MEASURE > VERIFY > PRESENT > SAVE',
-  thought:speedNow>0?'NAVIGATE WHOLE LOT':'IDENTIFY WHOLE LOT'};
+   travelM:+distance.toFixed(1),confidence:+confidence.toFixed(2)},
+  motivator:'FORESHADOW > IDENTIFY > MEASURE > VERIFY > PRESENT > SAVE',
+  thought:viewMode=='object'?'OBJECT SIDE DEPTH REASONING':speedNow>0?'NAVIGATE FOOTPATH':'READ WHOLE PARAGRAPH'};
  if(now-lastSave>5000){
   lastSave=now;
   savePoint({type:'moon-scan',plot:PLOT.id,gps:jackGPS,focal:lotIntel.focal,
-   visibleSerials:lotIntel.serialPhrase,lotIntelligence:lotIntel,
-   gesture:'head sway '+headGroup.rotation.z.toFixed(3)+' heart pulse '+heartPulse.toFixed(2),
-   thought:lotIntel.thought});
+   visibleSerials:lotIntel.serialPhrase,lotIntelligence:lotIntel,thought:lotIntel.thought});
   LOT_FEATURES.push(lotIntel);if(LOT_FEATURES.length>200)LOT_FEATURES=LOT_FEATURES.slice(-200);
   localStorage.setItem('jackLotIntelligence',JSON.stringify(LOT_FEATURES));
  }
  eyeMeshes.forEach(function(e,i){e.position.x=(i?.095:-.095)+Math.sin(now/700)*.012});
- measure.innerHTML='Plot '+PLOT.id+'<br>Origin GPS '+PLOT.originLat.toFixed(6)+', '+PLOT.originLon.toFixed(6)+'<br>'+
- 'Plot 1000m x 1000m = '+in3(1000)+'<br>Jack GPS '+jackGPS.lat.toFixed(6)+', '+jackGPS.lon.toFixed(6)+'<br>'+
- 'Inside to arch '+distArch.toFixed(1)+' m @ '+bearArch.toFixed(0)+'°<br>'+
- 'Outside GPS to Jack '+(realPos?gpsDist(realPos,jackGPS).toFixed(1)+' m':'load GPS')+'<br>'+
- 'Travel '+distance.toFixed(1)+' m, speed '+(speedNow*71.4).toFixed(1)+' m/s<br>'+
- 'Eye gaze '+(focal?focal.serial:'ARCH');
- state.innerHTML='<b>🧠 STATE + MEMORY</b><br>State '+stateNum+': '+['','START','APPROACH','UNDER ARCH','BEYOND'][stateNum]+
- '<br>Brain firing '+activity.toFixed(1)+'%<br>Footprints '+footprints.length+
- '<br>Library save points '+LIBRARY.length+'<br>Lot features '+LOT_FEATURES.length+
- '<br>Head-heart sway '+headGroup.rotation.z.toFixed(3)+'<br>Gesture thought: '+lotIntel.thought;
- conscience.innerHTML='<b>🌑 MOON FRONT AI / OMNIPOTENT FOV</b><br>'+
- 'Auto focal: '+(focal?focal.serial+' '+focal.name:'searching')+'<br>'+
- 'Knowing: '+(focal?focal.desc:'frame identifying')+'<br>'+
- 'Visible known: '+visible.length+' / '+OBJECTS.length+'<br>'+
- 'Scan phrase:<br>'+phrase+'<br>'+
- 'Moon looking/thinking yaw '+(moonYaw*57.3).toFixed(0)+'° pitch '+(moonPitch*57.3).toFixed(0)+'°<br>'+
- 'Depth '+moonDepthMode+' near '+depthLayers.near+' mid '+depthLayers.mid+' far '+depthLayers.far+'<br>'+
- 'Smallest 3in: lot '+in3(1000)+'<br>Jack '+in3(2.4)+', arch '+in3(3.1)+', leaf '+in3(.3)+'<br>'+
- 'Focal scale '+(focal?in3(focal.heightM):'--')+'<br>'+
- 'Channel Moon&gt;Camera&gt;Jack eyes<br>Lot confidence '+(confidence*100).toFixed(0)+'%';
+ measure.innerHTML='Plot '+PLOT.id+'<br>'+PLOT.standard+'<br>Layers '+PLOT.layers.join(', ')+'<br>'+
+ 'Jack GPS '+jackGPS.lat.toFixed(6)+', '+jackGPS.lon.toFixed(6)+'<br>'+
+ 'Footpath progress '+(pathProgress*100).toFixed(1)+'% certainty '+(certainty*100).toFixed(0)+'%<br>'+
+ 'Elements: '+elementsTravelled+'<br>Windage '+windageM.toFixed(1)+'m depth '+depthM.toFixed(1)+'m<br>'+
+ 'Depth speed '+depthSpeed.toFixed(1)+'m/s tension '+tension.toFixed(2)+' force '+mainForce.toFixed(1);
+ state.innerHTML='<b>🧠 UPDATE / FORESHADOW</b><br>Registered staged IDs '+Object.keys(UPDATE_SYSTEM.staged).length+
+ '<br>Focal confirmed '+(focal?focal.serial:'searching')+
+ '<br>Options exact/upgraded/motion/detail<br>Traffic phase '+['RED','YELLOW','GREEN'][trafficPhase]+
+ '<br>Library '+LIBRARY.length+', lot features '+LOT_FEATURES.length;
+ conscience.innerHTML='<b>🌑 MOON / FOOTPATH READOUT</b><br>'+
+ 'Focal: '+(focal?focal.serial+' '+focal.name:'searching')+'<br>'+
+ 'Visible '+visible.length+' / '+OBJECTS.length+'<br>Scan:<br>'+phrase+'<br>'+
+ '🟢 progression 🩵 current 🟡 perfect route<br>🔵 certainty 🔴 no travel<br>'+
+ 'Progress '+(pathProgress*100).toFixed(1)+'% certainty '+(certainty*100).toFixed(0)+'%<br>'+
+ 'Travelled: '+elementsTravelled+'<br>'+
+ 'Depth near '+depthLayers.near+' mid '+depthLayers.mid+' far '+depthLayers.far+'<br>'+
+ 'Curvature scan default, collapse at extremes';
  drawMap();
 });
 engine.runRenderLoop(function(){scene.render()});
