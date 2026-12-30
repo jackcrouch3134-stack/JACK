@@ -1,135 +1,125 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JACK 3D FULL DIVE</title>
+<title>JACK WORKSPACE</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-body{margin:0;background:#020617;color:#fff;font-family:Arial}
-header,section{padding:12px}header{background:#062b3a;border-bottom:3px solid #2ee6a8}
-button{font-size:16px;padding:11px;margin:4px;cursor:pointer;border-radius:10px}
-textarea,input{width:94%;font-size:16px;padding:10px;margin:5px}
-#out{white-space:pre-wrap;background:#111;color:#0f0;padding:12px;min-height:70px;border-radius:12px}
-#dive{height:50vh;background:#000}
-.compBtn{font-size:18px;padding:14px 18px;margin:6px;border-radius:14px;border:2px solid #2ee6a8;background:#062b3a;color:#fff;cursor:pointer;transition:all .2s;box-shadow:0 0 8px rgba(46,230,168,.35)}
-.compBtn:hover{transform:translateY(-2px);box-shadow:0 0 18px rgba(46,230,168,.8)}
-.compBtn.active{background:#ffd700;color:#111;border-color:#fff;box-shadow:0 0 28px #ffd700;transform:scale(1.05)}
+html,body{margin:0;height:100%;overflow:hidden;background:#020914;font-family:Arial;color:#dff4ff}
+#stage{position:fixed;inset:0}
+.panel{position:fixed;z-index:3;background:rgba(3,18,36,.82);border:1px solid #2e7fb8;border-radius:10px;padding:9px;font-size:13px;line-height:1.45}
+#camPanel{left:8px;top:8px;width:190px;height:300px;background:transparent;border:none;padding:0}
+#camPanel div{height:24px;background:rgba(3,18,36,.85);border:1px solid #2e7fb8;border-radius:8px 8px 0 0;padding:3px 8px}
+#measure{right:8px;top:8px;width:205px}
+#brain{right:8px;top:285px;width:205px}
+#term{left:8px;bottom:78px;width:260px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;text-align:center;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+button{font-size:16px;padding:11px 13px;margin:3px;border-radius:12px;border:2px solid #2ee6a8;background:rgba(6,43,58,.94);color:#fff}
+button.active{background:#ffd700;color:#111}
+#out{font-size:17px;text-shadow:0 2px 8px #000;margin:4px}
+input{width:92%;font-size:15px;padding:8px;border-radius:8px;border:1px solid #2e7fb8;background:#02101f;color:#fff}
+@media(max-width:760px){#measure{width:160px;font-size:11px}#brain{display:none}#camPanel{width:130px}#term{display:none}}
 </style></head><body>
-<header><h1>🧭 JACK 3D FULL DIVE</h1><div id="hud"></div><div id="bond"></div>
-<button onclick="fullDive()">🌌 FULL DIVE KIT</button>
-<button onclick="wakeBrain()">💠 WAKE NOVA</button>
-<button onclick="switchMode()" id="modeBtn">🍐 PEARO MODE</button></header>
-<div id="dive"></div>
-<section><h2>Move + Original Actions</h2>
-<button onclick="move(0,-1)">⬆️</button><button onclick="move(0,1)">⬇️</button>
-<button onclick="move(-1,0)">⬅️</button><button onclick="move(1,0)">➡️</button>
-<button onclick="act('LOCATE',20)">🧭 LOCATE</button><button onclick="act('PING',15)">📡 PING</button>
-<button onclick="act('PATH',25)">🛤️ PATH</button><button onclick="act('CANDLE',10)">🕯️ CANDLE</button>
-<button onclick="act('ZOOM',10)">🔍 ZOOM</button><button onclick="act('KEY',15)">🔑 KEY</button>
-<button onclick="joke()">😂 JOKE</button></section>
-<section><h2>🧩 Permanent Reactive Components</h2><div id="componentButtons"></div>
-<p>Click: highlights gold, activates real 3D tool. Click again: off. Refresh: rebuilds itself.</p></section>
-<section><h2>⬆️ Install / Upgrade Component</h2>
-<input id="compName" value="TokenButton">
-<textarea id="compCode" rows="6">{
-label:"🪙 TOKEN TOOL",
-color:0xffd700,
-onActivate:function(J){J.S.tokens++;return "Tokens: "+J.S.tokens}
-}</textarea>
-<button onclick="installComponent()">INSTALL PERMANENTLY</button>
-<button onclick="listComponents()">LIST</button>
-<button onclick="clearComponents()">RESET</button></section>
-<section><h2>💬 Talk</h2><input id="msg" placeholder="Talk to Jack and NOVA">
-<button onclick="talk()">TALK</button><button onclick="listen()">🎙️ VOICE</button></section>
-<section><h2>💻 Code Into World</h2>
-<textarea id="code" rows="4">spawnBox();out.textContent='Coded into 3D world'</textarea>
-<button onclick="runCode()">RUN CODE</button></section>
-<section><h2>🌍 Internet + Real Life</h2>
-<input id="url" value="https://api.github.com/zen">
-<button onclick="fetchNet()">FETCH INTERNET</button>
-<a href="tel:"><button>📞 CALL</button></a><a href="sms:"><button>💬 TEXT</button></a>
-<button onclick="locateMe()">📍 LOCATION</button></section>
-<section><div id="out">Jack live.</div><div id="log"></div></section>
+<div id="stage"></div>
+<div id="camPanel"><div>📷 1ST PERSON LIVE</div><div style="margin-top:126px">📷 3RD / MOON LIVE</div></div>
+<div id="measure" class="panel"></div>
+<div id="brain" class="panel"></div>
+<div id="term" class="panel">LANGUAGE TERMINAL<br>
+<input id="cmd" placeholder="Move Jack through the arch" onkeydown="if(event.key=='Enter')runCmd()">
+<div id="termOut">Interpret &gt; Plan &gt; Test &gt; Approve &gt; Apply</div></div>
+<div id="bar"><div id="out">🌍 WORKSPACE - you control Jack</div>
+<button id="bShadow" onclick="setForm('shadow')">🌑 SHADOW</button>
+<button id="bCreator" onclick="setForm('creator')">🔵 CREATOR</button>
+<button onclick="goArch()">🚶 THROUGH ARCH</button>
+<button onclick="replay()">👣 REPLAY PATH</button><br>
+<button ontouchstart="key('w',1)" ontouchend="key('w',0)" onmousedown="key('w',1)" onmouseup="key('w',0)">⬆️</button>
+<button ontouchstart="key('a',1)" ontouchend="key('a',0)" onmousedown="key('a',1)" onmouseup="key('a',0)">⬅️</button>
+<button ontouchstart="key('s',1)" ontouchend="key('s',0)" onmousedown="key('s',1)" onmouseup="key('s',0)">⬇️</button>
+<button ontouchstart="key('d',1)" ontouchend="key('d',0)" onmousedown="key('d',1)" onmouseup="key('d',0)">➡️</button>
+</div>
 <script>
-var S=JSON.parse(localStorage.getItem('jack3d')||'{"exp":1250,"bond":35,"mode":"jack","tokens":0,"keys":0,"candles":0,"log":[]}');
-var out=document.getElementById('out');
-function hero(){return S.mode=='jack'?'JACK':'PEARO'}
-function brain(){return S.mode=='jack'?'NOVA':'PEARL'}
-function saveAll(){localStorage.setItem('jack3d',JSON.stringify(S));drawHud()}
-function drawHud(){hud.textContent=hero()+' Level '+(Math.floor(S.exp/500)+1)+' | EXP '+S.exp+' | 🪙'+S.tokens+' 🔑'+S.keys+' 🕯️'+S.candles;
-bond.textContent='💠 BOND '+brain()+': '+S.bond+'/100 - She sees, you act';
-modeBtn.textContent=S.mode=='jack'?'🍐 PEARO MODE':'🧭 JACK MODE';log.innerHTML=S.log.slice(0,6).join('<br>')}
-function gain(n,m){S.exp+=n;if(m)S.log.unshift(m);saveAll()}
-function speak(who,text,pitch){out.textContent=who+': '+text;
-if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.pitch=pitch||1.2;speechSynthesis.speak(u)}}
-var scene=new THREE.Scene();scene.background=new THREE.Color(0x021826);
-var camera=new THREE.PerspectiveCamera(65,innerWidth/(innerHeight*.5),.1,1000);
-var renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight*.5);
-dive.appendChild(renderer.domElement);scene.add(new THREE.AmbientLight(0xffffff,.85));
-var ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x064e3b}));
-ground.rotation.x=-Math.PI/2;scene.add(ground);
-var jack=new THREE.Mesh(new THREE.SphereGeometry(.8,24,24),new THREE.MeshStandardMaterial({color:0x2ee6a8}));
-jack.position.y=1.4;scene.add(jack);
-var nova=new THREE.Mesh(new THREE.SphereGeometry(.7,24,24),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.75}));
-nova.position.set(2.5,2.6,-2);scene.add(nova);
-function spawnBox(color){var b=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.2,1.4),new THREE.MeshStandardMaterial({color:color||Math.random()*0xffffff}));
-b.position.set(jack.position.x+2,1.1,jack.position.z-3);scene.add(b);return b}
-spawnBox(0xffd700);spawnBox(0xff8800);spawnBox(0x38bdf8);camera.position.set(0,7,11);
-function animate(){requestAnimationFrame(animate);nova.position.y=2.6+Math.sin(Date.now()/400)*.35;
-camera.position.x=jack.position.x;camera.position.z=jack.position.z+11;
-camera.lookAt(jack.position.x,1.5,jack.position.z-4);renderer.render(scene,camera)}animate();
-var JACK={S:S,out:out,scene:scene,jack:jack,nova:nova,THREE:THREE,gain:gain,speak:speak,spawnBox:spawnBox};
-function makeReactiveButton(comp){var active=false,toolObject=null;
-var b=document.createElement('button');b.className='compBtn';b.textContent=comp.label;
-b.onclick=function(){active=!active;b.classList.toggle('active',active);
-b.textContent=active?comp.label+': ACTIVE':comp.label;
-if(active){toolObject=spawnBox(comp.color||0x2ee6a8);toolObject.scale.set(1.6,1.6,1.6);
-var result='';try{if(comp.onActivate)result=comp.onActivate(JACK)||''}catch(e){result='Error: '+e}
-S.bond=Math.min(100,S.bond+2);gain(comp.exp||30,comp.label+' activated');
-speak(brain(),comp.label+' active. Tool highlighted in the world.',1.45);
-out.textContent=comp.label+' ACTIVE\n'+result;
-}else{if(toolObject){scene.remove(toolObject);toolObject=null}
-try{if(comp.onDeactivate)comp.onDeactivate(JACK)}catch(e){}
-out.textContent=comp.label+' OFF';speak(brain(),comp.label+' deactivated.',1.45);saveAll()}};
-document.getElementById('componentButtons').appendChild(b);return b}
-var DEFAULT_COMPONENTS={
-TokenButton:`{label:"🪙 TOKEN TOOL",color:0xffd700,exp:30,onActivate:function(J){J.S.tokens++;return "Tokens: "+J.S.tokens}}`,
-KeyGate:`{label:"🔑 KEY GATE",color:0xff8800,exp:25,onActivate:function(J){J.S.keys++;return "Keys: "+J.S.keys}}`,
-CandleAltar:`{label:"🕯️ CANDLE ALTAR",color:0xffdd88,exp:20,onActivate:function(J){J.S.candles++;J.scene.background=new J.THREE.Color(0x221133);return "Candles: "+J.S.candles},onDeactivate:function(J){J.scene.background=new J.THREE.Color(0x021826)}}`,
-BrainScan:`{label:"💠 BRAIN SCAN + PING",color:0x38bdf8,exp:25,onActivate:function(J){return "NOVA scanned the cave. Gold path lit."}}`,
-QuestEngine:`{label:"🎯 AUTO QUEST",color:0xaa66ff,exp:20,onActivate:function(J){var q=["Find the Key Gate","Light 3 Candles","Ping the Signal Tower","Code a box into the world","Fetch the internet"];return "QUEST: "+q[Math.floor(Math.random()*q.length)]}}`,
-PhoneTower:`{label:"📞 PHONE TOWER",color:0x22c55e,exp:10,onActivate:function(J){setTimeout(function(){location.href="tel:"},600);return "Opening phone..."}}`};
-function getComponents(){var saved=localStorage.getItem('jackComponentsV2');
-if(!saved){localStorage.setItem('jackComponentsV2',JSON.stringify(DEFAULT_COMPONENTS));return DEFAULT_COMPONENTS}return JSON.parse(saved)}
-function loadComponents(){document.getElementById('componentButtons').innerHTML='';
-var comps=getComponents();Object.keys(comps).forEach(function(name){
-try{makeReactiveButton(eval('('+comps[name]+')'))}catch(e){out.textContent='Component '+name+' error: '+e}})}
-function installComponent(){var comps=getComponents();comps[compName.value.trim()]=compCode.value.trim();
-localStorage.setItem('jackComponentsV2',JSON.stringify(comps));loadComponents();
-out.textContent='Installed permanently: '+compName.value+'. Refresh, it rebuilds itself.';gain(40,'Installed component')}
-function listComponents(){out.textContent='Components: '+Object.keys(getComponents()).join(', ')}
-function clearComponents(){localStorage.removeItem('jackComponentsV2');loadComponents();out.textContent='Reset components.'}
-function move(x,z){jack.position.x+=x;jack.position.z+=z;gain(5,hero()+' moved')}
-document.addEventListener('keydown',function(e){if(e.key=='ArrowUp'||e.key=='w')move(0,-1);
-if(e.key=='ArrowDown'||e.key=='s')move(0,1);if(e.key=='ArrowLeft'||e.key=='a')move(-1,0);
-if(e.key=='ArrowRight'||e.key=='d')move(1,0)});
-function fullDive(){if(dive.requestFullscreen)dive.requestFullscreen();renderer.setSize(innerWidth,innerHeight);
-speak(brain(),'Full dive engaged. Virtual immersion kit online. I am beside you, '+hero()+'.',1.45);S.bond+=5;gain(30,'Full dive')}
-function wakeBrain(){S.bond+=3;speak(brain(),hero()+', I see the cave and you. I cannot touch the world. You are my hands.',1.45);saveAll()}
-function switchMode(){S.mode=S.mode=='jack'?'pearo':'jack';jack.material.color.set(S.mode=='jack'?0x2ee6a8:0xa3e635);
-speak(brain(),hero()+' mode online. Crew personalized.',1.35);saveAll()}
-function act(name,n){if(name=='KEY')S.keys++;if(name=='CANDLE')S.candles++;if(name=='ZOOM')camera.position.y=12;
-speak(brain(),name+' complete.',1.4);S.bond+=2;gain(n,name)}
-function joke(){speak(hero(),'I phased through the wall. It now respects my boundaries.',1.2);gain(10,'Joke')}
-function talk(){var m=document.getElementById('msg').value||'hello';speak(hero(),m,1.15);
-setTimeout(function(){speak(brain(),'I heard you. We build this life together.',1.45)},1600);gain(10,'Talk')}
-function listen(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!R){out.textContent='Use Chrome for voice.';return}
-var r=new R();r.onresult=function(e){document.getElementById('msg').value=e.results[0][0].transcript;talk()};r.start();out.textContent='Listening...'}
-function runCode(){try{eval(document.getElementById('code').value);gain(20,'Ran code')}catch(e){out.textContent='CODE ERROR: '+e}}
-async function fetchNet(){out.textContent='Fetching...';
-try{var r=await fetch(document.getElementById('url').value);out.textContent=await r.text();gain(15,'Fetched internet')}
-catch(e){out.textContent='FETCH ERROR: '+e}}
-function locateMe(){navigator.geolocation.getCurrentPosition(function(p){
-out.textContent='Location: '+p.coords.latitude+', '+p.coords.longitude;gain(15,'Located')},
-function(e){out.textContent='LOCATION ERROR: '+e.message})}
-drawHud();loadComponents();
-</script></body></html>
+// AUTO MEASURED WORLD: app built it, app knows all measurements, no input
+var WORLD=Object.freeze({chunkW:14,chunkD:9,chunkH:1.4,archH:3.1,archW:2.4,archX:0,pathL:13,grid:1});
+var form=localStorage.getItem('jackForm')||'creator';
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x020914);
+scene.fog=new THREE.Fog(0x020914,18,42);
+var camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,100);
+camera.position.set(-7,6,10);
+var cam1=new THREE.PerspectiveCamera(75,1.4,.1,100);
+var camMoon=new THREE.PerspectiveCamera(60,1.4,.1,100);
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbfe3ff,0x223311,.85));
+var sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(6,10,6);scene.add(sun);
+
+// DISSECTED CHUNK
+var chunk=new THREE.Mesh(new THREE.BoxGeometry(WORLD.chunkW,WORLD.chunkH,WORLD.chunkD),
+ new THREE.MeshStandardMaterial({color:0x5a4632,roughness:1}));
+chunk.position.y=-.7;scene.add(chunk);
+var grass=new THREE.Mesh(new THREE.BoxGeometry(WORLD.chunkW,.22,WORLD.chunkD),
+ new THREE.MeshStandardMaterial({color:0x3f8f3f,roughness:1}));
+grass.position.y=.11;scene.add(grass);
+// FOOTPATH
+var path=new THREE.Mesh(new THREE.BoxGeometry(WORLD.pathL,.06,1.35),
+ new THREE.MeshStandardMaterial({color:0xb8a888,roughness:1}));
+path.position.y=.25;scene.add(path);
+for(var i=0;i<26;i++){
+ var stone=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.05,7),
+  new THREE.MeshStandardMaterial({color:0x9c9484}));
+ stone.position.set(-6.2+i*.5,.29,(i%2?.28:-.28));scene.add(stone);
+}
+// ARCH
+var stoneMat=new THREE.MeshStandardMaterial({color:0xa39d92,roughness:.9});
+[-1,1].forEach(function(s){
+ var p=new THREE.Mesh(new THREE.BoxGeometry(.5,WORLD.archH,.5),stoneMat);
+ p.position.set(WORLD.archX,WORLD.archH/2+.2,s*WORLD.archW/2);scene.add(p);
+});
+var archTop=new THREE.Mesh(new THREE.TorusGeometry(WORLD.archW/2,.28,10,24,Math.PI),stoneMat);
+archTop.position.set(WORLD.archX,WORLD.archH+.2,0);archTop.rotation.y=Math.PI/2;scene.add(archTop);
+// TREES
+for(var i=0;i<18;i++){
+ var x=-6.5+Math.random()*13,z=(Math.random()<.5?-1:1)*(1.7+Math.random()*2.4);
+ var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.8,8),
+  new THREE.MeshStandardMaterial({color:0x6b4423}));
+ trunk.position.set(x,.6,z);scene.add(trunk);
+ var leaves=new THREE.Mesh(new THREE.ConeGeometry(.55,1.5,10),
+  new THREE.MeshStandardMaterial({color:0x226622}));
+ leaves.position.set(x,1.7,z);scene.add(leaves);
+}
+// HOLODECK RECTANGULAR FRAME, NO BUBBLE
+var holo=new THREE.LineSegments(
+ new THREE.EdgesGeometry(new THREE.BoxGeometry(15,7,10)),
+ new THREE.LineBasicMaterial({color:0x33ccff,transparent:true,opacity:.65}));
+holo.position.y=3.2;scene.add(holo);
+
+// BRAIN CUBE WITH ACTIVITY
+var brainGroup=new THREE.Group();brainGroup.position.set(4.8,5.6,-2.8);scene.add(brainGroup);
+brainGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.7,1.7,1.7)),
+ new THREE.LineBasicMaterial({color:0x66ddff})));
+var brain=new THREE.Mesh(new THREE.SphereGeometry(.62,24,18),
+ new THREE.MeshStandardMaterial({color:0xff9db8,roughness:.45,emissive:0x441122}));
+brain.scale.set(1,.82,1.18);brainGroup.add(brain);
+var neurons=[];
+for(var i=0;i<70;i++){
+ var n=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),
+  new THREE.MeshBasicMaterial({color:0xaaffff}));
+ n.position.set((Math.random()-.5)*1.1,(Math.random()-.5)*.9,(Math.random()-.5)*1.3);
+ brainGroup.add(n);neurons.push(n);
+}
+
+// A BOT BLACK SPARKLY SMILEY MOON
+function moonTexture(){
+ var c=document.createElement('canvas');c.width=c.height=256;
+ var g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,256,256);
+ for(var i=0;i<350;i++){g.fillStyle='rgba(255,255,255,'+Math.random()+')';
+  g.fillRect(Math.random()*256,Math.random()*256,2,2);}
+ g.strokeStyle='#fff';g.lineWidth=7;g.lineCap='round';
+ g.beginPath();g.arc(92,105,10,0,7);g.stroke();
+ g.beginPath();g.arc(164,105,10,0,7);g.stroke();
+ g.beginPath();g.arc(128,128,48,.25,Math.PI-.25);g.stroke();
+ return new THREE.CanvasTexture(c);
+}
+var moon=new THREE.Group();scene.add(moon);
+var moonBall=new THREE.Mesh(new THREE.SphereGeometry(.42,32,32),
+ new THREE.MeshBasicMaterial({map:moonTexture()}));
+moon.add(moonBall);
+var halo=new THREE.Mesh(new THREE.SphereGeometry(.55,32,32),
+ new THREE.MeshBasicMaterial({color:0xffffff
