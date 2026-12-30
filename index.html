@@ -19,7 +19,7 @@ button.active{background:#ffd700;color:#111}#out{font-size:16px;margin:4px}
 @media(max-width:760px){#right{width:172px;font-size:11px}#left{width:142px;font-size:11px}#state,#title,#term{display:none}#conscience{top:auto;bottom:180px;width:200px;font-size:11px}}
 </style></head><body>
 <canvas id="renderCanvas"></canvas>
-<div id="title" class="panel">JACK EARTH WORKSPACE<br><small>LAND LOT STANDARD • EXISTENCE LAYERS • FOOTPATH READOUT</small></div>
+<div id="title" class="panel">JACK EARTH WORKSPACE<br><small>HORIZON WALL • INTUITION GAIN • UNIFORM BLANKET SKILL</small></div>
 <div id="left" class="panel"><b>📷 VIRTUAL CAMERA</b><br>1ST PERSON LIVE<br><br><br><br>MOON AI LIVE<br><br><br><br>
 <b>📍 GPS / SOFTCAM</b><br>
 <button onclick="useLocation()">📍 MY GPS</button><button onclick="useCamera()">📷 CAMERA</button>
@@ -30,8 +30,8 @@ button.active{background:#ffd700;color:#111}#out{font-size:16px;margin:4px}
 <div id="state" class="panel"></div><div id="conscience" class="panel"></div>
 <div id="term" class="panel">LANGUAGE TERMINAL<br>
 <input id="cmd" placeholder="Move Jack through the arch" onkeydown="if(event.key=='Enter')runCmd()">
-<div id="termOut">Interpret &gt; Plan &gt; Test &gt; Approve &gt; Apply</div></div>
-<div id="bar"><div id="out">🗺️ Land lot layers: streets signs traffic lights footpath</div>
+<div id="termOut">Person thinks first. Lot responds.</div></div>
+<div id="bar"><div id="out">🌈 Rainbow leveler, horizon wall calibrating camera</div>
 <button onclick="setView('earth')">🌍 EARTH</button><button onclick="setView('plot')">🗺️ PLOT</button>
 <button onclick="setView('object')">🔄 OBJECT VIEW</button>
 <button id="bShadow" onclick="setForm('shadow')">🌑 SHADOW</button>
@@ -47,7 +47,8 @@ button.active{background:#ffd700;color:#111}#out{font-size:16px;margin:4px}
 </div>
 <script>
 var PLOT={id:'PLOT-0001',originLat:0,originLon:0,widthM:1000,depthM:1000,
- standard:'LAND-LOT-STANDARD-v1',layers:['earth','plot','street','sign','traffic','streetlight','footpath','house','tree','leaf','arch','character','moon','brain']};
+ standard:'LAND-LOT-STANDARD-v2',
+ layers:['earth','horizonWall','calibrator','timeLockCube','street','sign','traffic','streetlight','severityLane','footpath','house','tree','leaf','arch','character','moon','brain']};
 function xyzToGPS(x,z){return{lat:PLOT.originLat+z/111320,lon:PLOT.originLon+x/(111320*(Math.cos(PLOT.originLat*Math.PI/180)||1))}}
 function gpsDist(a,b){var R=6371000,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180;
  var h=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;
@@ -130,17 +131,43 @@ for(var gx=-3;gx<=3;gx++)for(var gz=-2;gz<=2;gz++){
 }
 box('selectedSoil',14,.34,9,0,-.12,0,rockMat);
 var selectedGrass=box('selectedGrass',14,.24,9,0,.16,0,grassMat);
-// EXISTENCE LAYERS: streets, signs, traffic, street lights
+// HORIZON WALL + TIME LOCK CUBES + CALIBRATORS
+var horizonMat=mat('horizonWall',.25,.75,1,.15,0,null,new BABYLON.Color3(.04,.35,.65));
+horizonMat.alpha=.10;horizonMat.wireframe=true;
+box('horizonWall',15.2,7.2,.06,0,3.6,-5.05,horizonMat);
+box('horizonWall',15.2,7.2,.06,0,3.6,5.05,horizonMat);
+box('horizonWall',.06,7.2,10.1,-7.65,3.6,0,horizonMat);
+box('horizonWall',.06,7.2,10.1,7.65,3.6,0,horizonMat);
+var timeLockCubes=[],calibrators=[];
+var cubeMat=mat('timeLockCube',.45,.85,1,.18,0,null,new BABYLON.Color3(.12,.55,.95));cubeMat.alpha=.55;
+for(var i=0;i<42;i++){
+ var side=i%4,t=(i/42)*2-1;
+ var cx=side<2?t*7.2:(side==2?-7.55:7.55);
+ var cz=side<2?(side==0?-4.95:4.95):t*4.6;
+ var cube=box('timeLockCube',.24,.24,.24,cx,.8+(i%6)*.95,cz,cubeMat);
+ cube.rotation.set(i,i*1.3,i*.7);timeLockCubes.push(cube);
+}
+var rodMat=mat('magneticRod',.85,.9,1,.25,.75,null,new BABYLON.Color3(.35,.55,.85));
+var fiberMat=mat('fiberHair',1,.9,.45,.4,0,null,new BABYLON.Color3(.85,.62,.12));
+function calibrator(x,y,z,ry){
+ var g=new BABYLON.TransformNode('calibratorGroup',scene);g.position.set(x,y,z);g.rotation.y=ry;
+ box('calibrator',.55,.34,.18,0,0,0,mat('calBox'+x+z,.18,.28,.42,.5,.35),g);
+ var rod=cyl('magneticRod',.035,.035,.95,0,0,0,rodMat,g);rod.rotation.z=Math.PI/2;
+ sphere('rodEnd',.11,-.5,0,0,rodMat,g);sphere('rodEnd',.11,.5,0,0,rodMat,g);
+ for(var f=0;f<9;f++)cyl('fiberHair',.006,.006,.24,-.18+f*.045,-.2,.1,fiberMat,g);
+ calibrators.push(g);return g;
+}
+calibrator(-7.45,4.8,-3,Math.PI/2);calibrator(-7.45,2.2,2.5,Math.PI/2);
+calibrator(7.45,4.8,3,-Math.PI/2);calibrator(7.45,2.2,-2.5,-Math.PI/2);
+calibrator(-4,5.6,-4.85,0);calibrator(4,5.6,4.85,Math.PI);
+calibrator(0,1.1,-4.85,0);calibrator(0,1.1,4.85,Math.PI);
+// STREETS SIGNS TRAFFIC STREETLIGHTS
 var streetMat=mat('streetMat',.08,.09,.11,.92),lineMat=mat('lineMat',1,.9,.35,.5,0,null,new BABYLON.Color3(.65,.5,.08));
 var silhouetteMat=mat('silhouette',.02,.04,.07,.85);silhouetteMat.alpha=.82;
-box('street',14,.06,1.15,0,.31,-4.05,streetMat);
-box('street',14,.06,1.15,0,.31,4.05,streetMat);
-box('street',1.15,.06,9,-6.85,.31,0,streetMat);
-box('street',1.15,.06,9,6.85,.31,0,streetMat);
-for(var i=0;i<18;i++){
- box('streetLine',.42,.025,.07,-6.5+i*.76,.355,-4.05,lineMat);
- box('streetLine',.42,.025,.07,-6.5+i*.76,.355,4.05,lineMat);
-}
+box('street',14,.06,1.15,0,.31,-4.05,streetMat);box('street',14,.06,1.15,0,.31,4.05,streetMat);
+box('street',1.15,.06,9,-6.85,.31,0,streetMat);box('street',1.15,.06,9,6.85,.31,0,streetMat);
+for(var i=0;i<18;i++){box('streetLine',.42,.025,.07,-6.5+i*.76,.355,-4.05,lineMat);
+ box('streetLine',.42,.025,.07,-6.5+i*.76,.355,4.05,lineMat);}
 var poleMat=mat('pole',.22,.26,.3,.45,.6);
 function sign(x,z,ry,color){
  var g=new BABYLON.TransformNode('signGroup',scene);g.position.set(x,.28,z);g.rotation.y=ry;
@@ -157,8 +184,8 @@ function trafficLight(x,z,ry){
  box('trafficBox',.28,.78,.22,0,1.82,0,silhouetteMat,g);
  var lights=[];
  [[1,.08,.05,.62],[1,.72,.08,0],[.08,1,.28,-.62]].forEach(function(c,i){
-  var m=mat('traffic'+x+z+i,c[0],c[1],c[2],.2,0,null,new BABYLON.Color3(c[0],c[1],c[2]));
-  lights.push(sphere('trafficLight',.17,0,1.82+c[3]*.42,.13,m,g));
+  lights.push(sphere('trafficLight',.17,0,1.82+c[3]*.42,.13,
+   mat('traffic'+x+z+i,c[0],c[1],c[2],.2,0,null,new BABYLON.Color3(c[0],c[1],c[2])),g));
  });
  trafficLights.push(lights);return g;
 }
@@ -172,7 +199,16 @@ function streetLight(x,z){
 }
 [[-5.5,-3.45],[-2.5,-3.45],[.5,-3.45],[3.5,-3.45],[6,-3.45],
  [-5.5,3.45],[-2.5,3.45],[.5,3.45],[3.5,3.45],[6,3.45]].forEach(function(p){streetLight(p[0],p[1])});
-// FOOTPATH color readout system
+// SEVERITY / INTENSITY PARALLEL LANES + FOOTPATH
+var severityColors=[[1,.1,.1],[1,.5,.08],[1,.85,.1],[.15,.95,.35],[.1,.75,1],[.6,.3,1]];
+var severityLanes=[];
+severityColors.forEach(function(c,i){
+ var m=mat('severity'+i,c[0],c[1],c[2],.35,0,null,new BABYLON.Color3(c[0]*.7,c[1]*.7,c[2]*.7));m.alpha=.5;
+ var lane=box('severityLane',13,.035,.13,0,.36,-1.55+i*.18,m);
+ severityLanes.push(lane);
+ var lane2=box('severityLane',13,.035,.13,0,.36,1.55-i*.18,m);
+ severityLanes.push(lane2);
+});
 var pathMesh=box('path',13,.07,1.42,0,.3,0,pathMat);
 var footpathSegments=[],pathColors={
  progression:mat('pathProgress',.08,.95,.35,.35,0,null,new BABYLON.Color3(.03,.75,.2)),
@@ -183,8 +219,7 @@ var footpathSegments=[],pathColors={
 };
 pathColors.noTravel.alpha=.34;
 for(var i=0;i<26;i++){
- var seg=box('footpathSegment',.46,.045,.72,-6.25+i*.5,.375,0,pathColors.perfect);
- footpathSegments.push(seg);
+ footpathSegments.push(box('footpathSegment',.46,.045,.72,-6.25+i*.5,.375,0,pathColors.perfect));
  box('noTravelZone',.46,.035,.28,-6.25+i*.5,.365,.92,pathColors.noTravel);
  box('noTravelZone',.46,.035,.28,-6.25+i*.5,.365,-.92,pathColors.noTravel);
 }
@@ -211,8 +246,7 @@ function tree(x,z,s){
  cyl('trunk',.17,.34,1.25,0,.62,0,trunkMat,g);
  for(var j=0;j<7;j++){var a=j/7*6.28;
   sphere('canopy',.68,Math.cos(a)*.36,1.82+Math.random()*.45,Math.sin(a)*.36,[leafMat,leaf2Mat,leaf3Mat][j%3],g,1,.82,1);}
- sphere('canopyTop',.95,0,2.28,0,leaf2Mat,g,1,.9,1);
- treeGroups.push(g);return g;
+ sphere('canopyTop',.95,0,2.28,0,leaf2Mat,g,1,.9,1);treeGroups.push(g);return g;
 }
 [[-6,-2.6,1],[-5.4,2.7,.88],[-3.5,-3.2,1.1],[-1.6,3.2,.82],[1.4,3.15,1.05],
  [3.8,-3.1,.9],[5.6,2.6,1.12],[6.35,-1.7,.72],[-6.35,1.8,.68]].forEach(function(t){tree(t[0],t[1],t[2])});
@@ -223,9 +257,6 @@ for(var i=0;i<60;i++){
 }
 var dome=sphere('sensingDome',15.6,0,.25,0,mat('dome',.25,.75,1,.12,0,null,new BABYLON.Color3(.04,.32,.55)),null,1,.48,.62);
 dome.material.alpha=.035;dome.material.wireframe=true;dome.receiveShadows=false;
-var holoMat=mat('holo',.12,.72,1,.18,0,null,new BABYLON.Color3(.04,.42,.68));
-[[-7.55,-4.95],[7.55,-4.95],[-7.55,4.95],[7.55,4.95]].forEach(function(p){box('holoPost',.055,7.2,.055,p[0],3.35,p[1],holoMat)});
-[-4.95,4.95].forEach(function(z){box('holoTop',15.15,.055,.055,0,6.95,z,holoMat)});
 var brainGroup=new BABYLON.TransformNode('brainGroup',scene);
 brainGroup.position.set(4.6,5,-2.7);brainGroup.scaling.setAll(.72);
 var brainBox=box('brainBox',1.9,1.9,1.9,0,0,0,mat('brainBoxMat',.3,.85,1,.18,0,null,new BABYLON.Color3(.08,.48,.68)),brainGroup);
@@ -251,14 +282,14 @@ var sparkles=[],sparkleMat=mat('sparkle',1,1,1,.08,0,null,new BABYLON.Color3(1,1
 for(var i=0;i<90;i++){var a=Math.random()*6.28,b=Math.acos(2*Math.random()-1),r=.58+Math.random()*.24;
  sparkles.push(sphere('spark',.038,Math.sin(b)*Math.cos(a)*r,Math.cos(b)*r,Math.sin(b)*Math.sin(a)*r,sparkleMat,moon))}
 var moonRings=[];
-[[1,.25,.25],[1,.65,.15],[1,.9,.2],[.3,.9,.4],[.25,.6,1],[.65,.35,1]].forEach(function(c,i){
+severityColors.forEach(function(c,i){
  var ring=BABYLON.MeshBuilder.CreateTorus('abotRing',{diameter:1.35+i*.13,thickness:.022,tessellation:64},scene);
  ring.parent=moon;ring.rotation.set(1.15+i*.16,i*.35,.45);
  ring.material=mat('ring'+i,c[0],c[1],c[2],.18,0,null,new BABYLON.Color3(c[0]*.75,c[1]*.75,c[2]*.75));
  moonRings.push(ring);
 });
 var moonYaw=0,moonPitch=0,moonDepthMode='ALL',touchScan=null;
-var objectPanYaw=0,objectPanPitch=0,mainForce=1,lastDepthM=0,depthSpeed=0;
+var objectPanYaw=0,objectPanPitch=0,mainForce=1,lastDepthM=0,depthSpeed=0,intuitionGain=.5;
 var THREE_INCH_M=0.0762;
 function in3(m){return (m/THREE_INCH_M).toFixed(1)+' x 3in'}
 function changeForce(d){mainForce=Math.max(.1,Math.min(3,mainForce+d));out.textContent='Main control force '+mainForce.toFixed(1)}
@@ -268,10 +299,7 @@ moonFov.rotation.x=Math.PI/2;moonFov.receiveShadows=false;
 function panInput(dx,dy){
  if(viewMode=='object'){objectPanYaw+=dx*.008;
   objectPanPitch=Math.max(-.7,Math.min(.7,objectPanPitch+dy*.005));
-  out.textContent='🔄 Object View panning, capturing Jack measurement';
- }else{moonYaw+=dx*.008;
-  moonPitch=Math.max(-.7,Math.min(.7,moonPitch+dy*.005));
-  out.textContent='🌑 Moon curvature scanning lot by touch';}
+ }else{moonYaw+=dx*.008;moonPitch=Math.max(-.7,Math.min(.7,moonPitch+dy*.005));}
 }
 canvas.addEventListener('touchstart',function(e){touchScan={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 canvas.addEventListener('touchmove',function(e){if(!touchScan)return;
@@ -326,16 +354,23 @@ var tailGroup=new BABYLON.TransformNode('tailGroup',scene);tailGroup.parent=jack
 var band=BABYLON.MeshBuilder.CreateTorus('band',{diameter:.82,thickness:.085,tessellation:56},scene);
 band.parent=jack;band.position.y=1.3;band.rotation.set(1.22,0,.62);
 band.material=mat('bandMat',.08,1,.78,.16,0,null,new BABYLON.Color3(.05,.9,.62));add(band);
+// RAINBOW ARCH LEVELER follows Jack sight, perfect fit
+var rainbowGroup=new BABYLON.TransformNode('rainbowLeveler',scene);
+severityColors.forEach(function(c,i){
+ var arc=BABYLON.MeshBuilder.CreateTorus('rainbowArc',{diameter:2.15+i*.14,thickness:.035,tessellation:64},scene);
+ arc.parent=rainbowGroup;arc.rotation.y=Math.PI/2;
+ arc.material=mat('rainbow'+i,c[0],c[1],c[2],.2,0,null,new BABYLON.Color3(c[0]*.8,c[1]*.8,c[2]*.8));
+ arc.material.alpha=.72;
+});
 var beamMat=mat('measureBeam',1,.85,.2,.12,0,null,new BABYLON.Color3(.95,.72,.08));beamMat.alpha=.75;
 var measureBeam=cyl('measureBeam',.025,.025,1,0,2,0,beamMat);measureBeam.receiveShadows=false;
-// REGISTRY + LEAF BUILDER + FORESHADOW UPDATE SYSTEM
 var OBJECTS=[],serialCounter=1000,UPDATE_SYSTEM={registered:true,foreshadow:true,staged:{}};
 function registerObject(type,name,mesh,desc,w,h,d){
  var id=type.toUpperCase()+'-'+(++serialCounter);
  var pos=mesh.getAbsolutePosition?mesh.getAbsolutePosition():mesh.position;
  var gps=xyzToGPS(pos.x*71.4,pos.z*111.1);
  var obj={serial:id,type:type,name:name,mesh:mesh,desc:desc,widthM:w,heightM:h,depthM:d,lat:gps.lat,lon:gps.lon,plot:PLOT.id,
-  update:{filter:'motion>graphics',stagedOptions:['exact-copy','upgraded-copy','motion-variant','detail-variant'],
+  update:{filter:'motion>graphics',stagedOptions:['exact-copy','upgraded-copy','motion-variant','detail-variant','script-snippet'],
   appliedPrior:true,confirmed:false}};
  mesh.metadata=obj;OBJECTS.push(obj);UPDATE_SYSTEM.staged[id]=obj.update;return obj;
 }
@@ -350,19 +385,23 @@ function buildLeaves(group,count){
  }
 }
 treeGroups.forEach(function(g){buildLeaves(g,90);registerObject('tree','Tree',g,'trunk, branches, built leaves',1.4,2.6,1.4)});
-registerObject('jack','Jack directed character',jack,'Creator/Shadow, head-heart-eye system',.9,2.4,.6);
+registerObject('jack','Jack directed character',jack,'person thinks first, head-heart-eye gait',.9,2.4,.6);
 registerObject('moon','A BOT Moon person Front AI',moon,'black sparkly smiley, omnipotent FOV',.9,.9,.9);
 registerObject('brain','Controller Brain Back AI',brainGroup,'brain cube, library, lot intelligence',1.9,1.9,1.9);
 registerObject('footpath','Direct footpath readout',pathMesh,'color progression perfect route no-travel certainty',1000,.07,101);
-registerObject('plot','Selected land plot',selectedGrass,'flush Earth plot, GPS coordinated',1000,.24,1000);
+registerObject('plot','Selected land plot',selectedGrass,'flush Earth plot, horizon wall calibrated',1000,.24,1000);
 scene.meshes.slice().forEach(function(m){
  if(m.name=='archTop')registerObject('arch','Stone arch segment',m,'stone arch passage frame',43,29,40);
  if(m.name=='walls')registerObject('house','Stone house',m,'house walls roof door windows',121,82,96);
  if(m.name=='street')registerObject('street','Street layer',m,'street, traffic route, lane lines',1000,.06,82);
- if(m.name=='sign')registerObject('sign','Sign layer',m,'sign, direction, place meaning',44,30,3);
+ if(m.name=='sign')registerObject('sign','Sign layer',m,'symbol triggers intuition script snippets',44,30,3);
  if(m.name=='trafficLight')registerObject('traffic','Traffic light',m,'traffic system red yellow green',12,12,12);
  if(m.name=='streetLight')registerObject('streetlight','Street light',m,'street light, night visibility',16,16,16);
+ if(m.name=='severityLane')registerObject('severity','Severity intensity lane',m,'parallel severity statistic lane',1000,.04,9);
  if(m.name=='footpathSegment')registerObject('footpathseg','Footpath segment',m,'color readout segment',33,.05,51);
+ if(m.name=='timeLockCube')registerObject('timelock','Time lock cube',m,'micro pulser enhance erase time positive negative',17,17,17);
+ if(m.name=='calibrator')registerObject('calibrator','Horizon calibrator',m,'magnetic rod fiber hairs static pulse any depth',39,24,13);
+ if(m.name=='horizonWall')registerObject('horizon','Horizon wall',m,'field energy blanket, not naked eye entirely',1085,514,4);
  if(m.name=='bush')registerObject('bush','Bush',m,'built foliage mass',36,26,36);
  if(m.name=='flower')registerObject('flower','Flower',m,'flower detail marker',.09,.09,.09);
 });
@@ -388,7 +427,7 @@ addEventListener('keyup',function(e){key(e.key.toLowerCase().replace('arrow','')
 function goArch(){if(viewMode=='earth')setView('plot');target=new BABYLON.Vector3(4.5,.34,0)}
 function replay(){if(footprints.length){setView('plot');replayI=0}}
 function runCmd(){var t=cmd.value.toLowerCase();
- termOut.innerHTML='Interpret: '+cmd.value+'<br>Plan: Move • Follow • Measure • Remember<br>Test: clear > Approve > Apply';
+ termOut.innerHTML='Interpret: '+cmd.value+'<br>Person thinks first, scripts optional';
  if(t.includes('arch'))goArch();if(t.includes('earth'))setView('earth');
  if(t.includes('object'))setView('object');if(t.includes('plot'))setView('plot');
  if(t.includes('creator'))setForm('creator');if(t.includes('shadow'))setForm('shadow');
@@ -426,16 +465,17 @@ function drawMap(){
  g.fillStyle='#06182b';g.fillRect(0,0,220,112);
  g.strokeStyle='#2e7fb8';g.strokeRect(8,8,204,96);
  g.fillStyle='#222';g.fillRect(8,8,204,10);g.fillRect(8,94,204,10);
- g.strokeStyle='rgba(80,180,255,.35)';
- for(var i=1;i<10;i++){g.beginPath();g.moveTo(8+i*20.4,8);g.lineTo(8+i*20.4,104);g.stroke();
-  g.beginPath();g.moveTo(8,8+i*9.6);g.lineTo(212,8+i*9.6);g.stroke()}
+ severityColors.forEach(function(col,i){
+  g.strokeStyle='rgb('+(col[0]*255)+','+(col[1]*255)+','+(col[2]*255)+')';
+  g.beginPath();g.moveTo(14,44+i*3);g.lineTo(206,44+i*3);g.stroke();
+ });
  g.strokeStyle='#ffd700';g.lineWidth=4;g.beginPath();g.moveTo(14,56);g.lineTo(206,56);g.stroke();
  g.strokeStyle='#2ee66b';g.lineWidth=3;g.beginPath();
  footprints.forEach(function(f,i){var x=110+f.x*13.5,y=56+f.z*10;
   if(i==0)g.moveTo(x,y);else g.lineTo(x,y)});g.stroke();g.lineWidth=1;
  g.fillStyle='#fff';g.fillRect(108,14,4,84);
  g.fillStyle='#33ccff';g.beginPath();g.arc(110+jack.position.x*13.5,56+jack.position.z*10,5,0,7);g.fill();
- g.fillStyle='#dff4ff';g.font='10px Arial';g.fillText(PLOT.id+' layers '+PLOT.layers.length,12,20);
+ g.fillStyle='#dff4ff';g.font='10px Arial';g.fillText(PLOT.id+' blanket skill',12,20);
 }
 setForm(form);
 scene.registerBeforeRender(function(){
@@ -447,18 +487,25 @@ scene.registerBeforeRender(function(){
    if(replayI>=footprints.length){replayI=-1;target=null}}}
  if(move.length()==0&&target){move=target.subtract(jack.position);move.y=0;
   if(move.length()<.16){move.set(0,0,0);target=null}}
+ // Intuition gain from certainty, person still chooses movement
+ var offRoute=Math.abs(jack.position.z);
+ var certainty=Math.max(0,Math.min(1,1-offRoute/1.4))*.75+(realPos?.2:.05);
+ intuitionGain+=(certainty-intuitionGain)*dt*.8;
+ var blanketSkill=(.55+intuitionGain*.45).toFixed(2);
  speedNow=0;
  if(move.length()>0){
-  move.normalize();var spd=(form=='creator'?2.35:1.85)*mainForce;
+  move.normalize();
+  var gaitFactor=.72+intuitionGain*.55;
+  var spd=(form=='creator'?2.35:1.85)*mainForce*gaitFactor;
   jack.position.addInPlace(move.scale(spd*dt));
   jack.position.x=Math.max(-6.6,Math.min(6.6,jack.position.x));
   jack.position.z=Math.max(-3.9,Math.min(3.9,jack.position.z));
   var dy=Math.atan2(move.x,move.z)-jack.rotation.y;
   while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
   jack.rotation.y+=dy*Math.min(1,dt*9);
-  walkPhase+=dt*9*mainForce;speedNow=spd;
+  walkPhase+=dt*9*mainForce*gaitFactor;speedNow=spd;
   distance+=BABYLON.Vector3.Distance(jack.position,lastPos)*71.4;
-  stepTimer+=dt;if(stepTimer>.36){addFootprint();stepTimer=0}
+  stepTimer+=dt;if(stepTimer>.36/Math.max(.5,gaitFactor)){addFootprint();stepTimer=0}
  }
  lastPos.copyFrom(jack.position);
  jack.position.y=form=='creator'?.64+Math.sin(now/450)*.085:.34;
@@ -470,27 +517,42 @@ scene.registerBeforeRender(function(){
  headGroup.rotation.x=Math.sin(now/900)*.045+(speedNow?.06:0);
  headGroup.position.x=Math.sin(now/650)*.025;
  heart.scaling.setAll(1+heartPulse*.16);
- // Traffic cycle, foreshadow update already registered
+ rainbowGroup.position.set(jack.position.x,jack.position.y+1.05,jack.position.z);
+ rainbowGroup.rotation.y=jack.rotation.y;
+ rainbowGroup.rotation.z=headGroup.rotation.z*.6;
+ // Horizon calibration: rods spin or still work, cubes pulse time position
+ calibrators.forEach(function(g,i){g.rotation.x+=dt*(i%2?.7:-.5);g.rotation.z+=dt*.22});
+ var timePosition=jack.position.x<0?'NEGATIVE past/foreshadow':'POSITIVE future/obtained';
+ timeLockCubes.forEach(function(c,i){
+  c.rotation.y+=dt*(.4+(i%5)*.12);
+  c.scaling.setAll(1+Math.sin(now/520+i)*.18*intuitionGain);
+  c.visibility=.35+intuitionGain*.55;
+ });
+ severityLanes.forEach(function(lane,i){
+  lane.scaling.y=1+Math.sin(now/600+i)*.8*intuitionGain;
+  lane.visibility=.45+intuitionGain*.5;
+ });
  var trafficPhase=Math.floor(now/2200)%3;
  trafficLights.forEach(function(lights){
   lights.forEach(function(l,i){l.scaling.setAll(i==trafficPhase?1.45:.72)});
  });
- // Footpath color readout: green progression, cyan current, gold perfect ahead, blue certainty near route
  var pathProgress=Math.max(0,Math.min(1,(jack.position.x+6.5)/13));
- var offRoute=Math.abs(jack.position.z);
- var certainty=Math.max(0,Math.min(1,1-offRoute/1.4))*.75+(realPos?.2:.05);
  footpathSegments.forEach(function(seg,i){
   var segX=-6.25+i*.5;
-  seg.material=Math.abs(segX-jack.position.x)<.3?pathColors.current:
+  var aheadPulse=Math.abs(segX-(jack.position.x+1.2))<.35;
+  seg.material=aheadPulse?pathColors.certainty:
+   Math.abs(segX-jack.position.x)<.3?pathColors.current:
    segX<jack.position.x?pathColors.progression:
    certainty>.82?pathColors.certainty:pathColors.perfect;
-  seg.scaling.y=seg.material==pathColors.current?2.2:1;
+  seg.scaling.y=aheadPulse?2.8:seg.material==pathColors.current?2.2:1;
  });
  var elementsTravelled=jack.position.x<-3?'street/sign/footpath':
   jack.position.x<0?'footpath/tree/streetlight':
   jack.position.x<2?'arch/footpath/traffic':'footpath/house/street';
- // Curvature scan default, collapse earth/object extremes handled by view
- var curve=Math.sin(now/2600)*.55,curveLift=Math.cos(now/2600)*.35;
+ // Camera stability: blanket skill dampens curvature, never removes person thought
+ var stability=.35+intuitionGain*.65;
+ var curve=Math.sin(now/2600)*.55*(1-stability*.45);
+ var curveLift=Math.cos(now/2600)*.35*(1-stability*.45);
  moon.position.set(jack.position.x+1.75,3.15+Math.sin(now/600)*.12,jack.position.z+1.55);
  var moonLookTarget=new BABYLON.Vector3(jack.position.x+Math.sin(moonYaw+curve)*8,1.12-moonPitch*4+curveLift,jack.position.z+Math.cos(moonYaw+curve)*8);
  moon.lookAt(moonLookTarget);
@@ -506,8 +568,8 @@ scene.registerBeforeRender(function(){
   2.65-objectPanPitch*3+curveLift,objectOrigin.z+Math.cos(objectPanYaw+curve*.4)*5.8);
  var desired=viewMode=='earth'?new BABYLON.Vector3(-17,13,20):
   viewMode=='object'?objectCamPos:
-  new BABYLON.Vector3(jack.position.x-4.7+curve*.7,3.55+curveLift,jack.position.z+6.3+Math.cos(now/2600)*.55);
- camera.position=BABYLON.Vector3.Lerp(camera.position,desired,.06);
+  new BABYLON.Vector3(jack.position.x-4.7+curve*.7,3.55+curveLift,jack.position.z+6.3+Math.cos(now/2600)*.55*(1-stability*.4));
+ camera.position=BABYLON.Vector3.Lerp(camera.position,desired,.04+stability*.035);
  camera.setTarget(viewMode=='earth'?new BABYLON.Vector3(0,0,-2):
   new BABYLON.Vector3(jack.position.x,1.12,jack.position.z));
  var jackHeartWorld=new BABYLON.Vector3(jack.position.x,jack.position.y+1.52,jack.position.z);
@@ -534,9 +596,8 @@ scene.registerBeforeRender(function(){
   var to=p.subtract(camera.position),dist=to.length();
   var dot=BABYLON.Vector3.Dot(camDir,to.clone().normalize());
   var moonDot=BABYLON.Vector3.Dot(moonDir,p.subtract(moon.position).normalize());
-  // Silhouette standard moderate distance, peripheral focalization
   if(o.mesh.material&&dist>9&&dist<16&&o.type!='jack')o.mesh.visibility=.72;
-  else if(o.mesh.visibility!=undefined)o.mesh.visibility=1;
+  else if(o.mesh.visibility!=undefined&&o.type!='timelock')o.mesh.visibility=1;
   return{o:o,dist:dist,dot:dot,moonDot:moonDot,center:Math.abs(dot-1)+Math.abs(moonDot-1)*.5};
  }).filter(function(v){return v.dot>.62||v.moonDot>.72});
  var visible=visibleAll.filter(function(v){
@@ -556,16 +617,16 @@ scene.registerBeforeRender(function(){
   plot:PLOT.id,standard:PLOT.standard,layers:PLOT.layers,identifiedCount:OBJECTS.length,
   visibleCount:visible.length,focal:focal?focal.serial:null,
   serialPhrase:visible.slice(0,12).map(function(v){return v.o.serial}),
-  updateSystem:{registered:true,foreshadow:true,stagedCount:Object.keys(UPDATE_SYSTEM.staged).length,
-   focalConfirmed:focal?focal.update.confirmed:false},
-  footpath:{progress:+(pathProgress*100).toFixed(1),perfectRoute:'gold/blue centerline',
-   noTravel:'red side zones',elementsTravelled:elementsTravelled,certainty:+(certainty*100).toFixed(0)},
-  objectView:{windageM:+windageM.toFixed(1),depthM:+depthM.toFixed(1),depthSpeedMps:+depthSpeed.toFixed(1),
-   tension:+tension.toFixed(2),mainForce:mainForce},
+  blanketSkill:{uniform:+blanketSkill,intuitionGain:+intuitionGain.toFixed(2),
+   cameraStability:+stability.toFixed(2),personThinksFirst:true},
+  horizonWall:{calibrators:calibrators.length,timeLockCubes:timeLockCubes.length,
+   timePosition:timePosition,microPulsers:'enhance/erase time'},
+  footpath:{progress:+(pathProgress*100).toFixed(1),certainty:+(certainty*100).toFixed(0),
+   elementsTravelled:elementsTravelled},
   numerology:{jackArchDistanceM:+distArch.toFixed(1),bearingDeg:+bearArch.toFixed(0),
    travelM:+distance.toFixed(1),confidence:+confidence.toFixed(2)},
-  motivator:'FORESHADOW > IDENTIFY > MEASURE > VERIFY > PRESENT > SAVE',
-  thought:viewMode=='object'?'OBJECT SIDE DEPTH REASONING':speedNow>0?'NAVIGATE FOOTPATH':'READ WHOLE PARAGRAPH'};
+  motivator:'PERSON THINKS > FORESHADOW > IDENTIFY > MEASURE > CONFIRM > SAVE',
+  thought:speedNow>0?'GAIT OF INTUITION':'PERSON THINKING, LOT CALIBRATING'};
  if(now-lastSave>5000){
   lastSave=now;
   savePoint({type:'moon-scan',plot:PLOT.id,gps:jackGPS,focal:lotIntel.focal,
@@ -574,23 +635,26 @@ scene.registerBeforeRender(function(){
   localStorage.setItem('jackLotIntelligence',JSON.stringify(LOT_FEATURES));
  }
  eyeMeshes.forEach(function(e,i){e.position.x=(i?.095:-.095)+Math.sin(now/700)*.012});
- measure.innerHTML='Plot '+PLOT.id+'<br>'+PLOT.standard+'<br>Layers '+PLOT.layers.join(', ')+'<br>'+
- 'Jack GPS '+jackGPS.lat.toFixed(6)+', '+jackGPS.lon.toFixed(6)+'<br>'+
- 'Footpath progress '+(pathProgress*100).toFixed(1)+'% certainty '+(certainty*100).toFixed(0)+'%<br>'+
- 'Elements: '+elementsTravelled+'<br>Windage '+windageM.toFixed(1)+'m depth '+depthM.toFixed(1)+'m<br>'+
- 'Depth speed '+depthSpeed.toFixed(1)+'m/s tension '+tension.toFixed(2)+' force '+mainForce.toFixed(1);
- state.innerHTML='<b>🧠 UPDATE / FORESHADOW</b><br>Registered staged IDs '+Object.keys(UPDATE_SYSTEM.staged).length+
+ measure.innerHTML='Plot '+PLOT.id+'<br>'+PLOT.standard+'<br>'+
+ 'Intuition gain '+(intuitionGain*100).toFixed(0)+'% blanket skill '+blanketSkill+'<br>'+
+ 'Camera stability '+(stability*100).toFixed(0)+'%<br>'+
+ 'Footpath '+(pathProgress*100).toFixed(1)+'% certainty '+(certainty*100).toFixed(0)+'%<br>'+
+ 'Time position '+timePosition+'<br>Windage '+windageM.toFixed(1)+'m depth '+depthM.toFixed(1)+'m<br>'+
+ 'Elements: '+elementsTravelled;
+ state.innerHTML='<b>🧠 HORIZON WALL</b><br>Calibrators '+calibrators.length+' rods/fiber hairs'+
+ '<br>Time-lock cubes '+timeLockCubes.length+' micro pulsers'+
+ '<br>Staged IDs '+Object.keys(UPDATE_SYSTEM.staged).length+
  '<br>Focal confirmed '+(focal?focal.serial:'searching')+
- '<br>Options exact/upgraded/motion/detail<br>Traffic phase '+['RED','YELLOW','GREEN'][trafficPhase]+
- '<br>Library '+LIBRARY.length+', lot features '+LOT_FEATURES.length;
- conscience.innerHTML='<b>🌑 MOON / FOOTPATH READOUT</b><br>'+
+ '<br>Traffic '+['RED','YELLOW','GREEN'][trafficPhase]+
+ '<br>Library '+LIBRARY.length;
+ conscience.innerHTML='<b>🌈 RAINBOW LEVELER / INTUITION</b><br>'+
  'Focal: '+(focal?focal.serial+' '+focal.name:'searching')+'<br>'+
  'Visible '+visible.length+' / '+OBJECTS.length+'<br>Scan:<br>'+phrase+'<br>'+
- '🟢 progression 🩵 current 🟡 perfect route<br>🔵 certainty 🔴 no travel<br>'+
- 'Progress '+(pathProgress*100).toFixed(1)+'% certainty '+(certainty*100).toFixed(0)+'%<br>'+
- 'Travelled: '+elementsTravelled+'<br>'+
- 'Depth near '+depthLayers.near+' mid '+depthLayers.mid+' far '+depthLayers.far+'<br>'+
- 'Curvature scan default, collapse at extremes';
+ 'Severity lanes parallel statistics<br>'+
+ '🟢 progression 🩵 current 🟡 perfect 🔵 certainty 🔴 no travel<br>'+
+ 'Intuition gain '+(intuitionGain*100).toFixed(0)+'% blanket '+blanketSkill+'<br>'+
+ 'Person thinks first, scripts optional<br>'+
+ 'Depth near '+depthLayers.near+' mid '+depthLayers.mid+' far '+depthLayers.far;
  drawMap();
 });
 engine.runRenderLoop(function(){scene.render()});
