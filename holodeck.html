@@ -1,0 +1,143 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holodeck Drainage Usage</title>
+<style>
+body{margin:0;background:#020812;color:#dff6ff;font-family:monospace}
+#app{display:grid;grid-template-columns:1fr 1fr;height:100vh}
+.panel{padding:12px;overflow:auto;border-right:1px solid #00e5ff55}
+h2{color:#00e5ff;margin:4px 0}button,input,textarea{background:#06233f;color:#fff;border:1px solid #00e5ff;padding:9px;width:100%;margin:5px 0;box-sizing:border-box}
+button{cursor:pointer}.bit{border:1px solid #00e5ff66;padding:8px;margin:6px 0;background:#04182e}
+.ignited{border-color:#00ffaa;background:#063322}.small{font-size:12px;opacity:.85}
+#lot{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.square{border:1px solid #00e5ff;padding:14px 4px;text-align:center;background:#06233f;cursor:pointer}
+.square.active{background:#006655}
+</style></head><body>
+<div id="app">
+<div class="panel">
+<h2>INSIDE HOLODECK</h2>
+<div class="small">Pseudo-code conversation chatroom. Discuss ungroomed. Everything coded in, drainage only.</div>
+<textarea id="discuss" rows="6">create code define language complete before finishes itself confidant secure save scanner pore library moon credits</textarea>
+<button onclick="drainDiscussion()">DRAIN DISCUSSION INTO BITS</button>
+<h2>DRAINAGE SECTIONS</h2><div id="sections"></div>
+<h2>RESERVOIR</h2><div id="reservoir" class="small"></div>
+</div>
+
+<div class="panel">
+<h2>OUTSIDE HOLODECK</h2>
+<div class="small">Finite forensic grooming. Usage only. Smallest bit fits section, synapse ignition value opens bit carrying smaller, dedicated to program whole.</div>
+<input id="usage" value="secure save code">
+<button onclick="useOnly()">USAGE ONLY / IGNITE SYNAPSE</button>
+<h2>LAND LOT / HOLODECK TOOLSET</h2>
+<div id="lot"></div>
+<h2>ABILITY COMPILER</h2>
+<pre id="out"></pre>
+<h2>MOON CREDITS</h2><div id="moon">0</div>
+</div>
+</div>
+
+<script>
+// JACK CODE LANGUAGE
+// [] tool square, o link, -> footpath, ! active, ? next unknown, □ pv found
+var tools=['create_code','define_language','scanner','pore','library','moon_credits',
+'secure_code','save_code','confidant','tesseract_brain','sight','build'];
+var state={bits:[],reservoir:[],moonCredits:0,active:null,secured:[],ignitionThreshold:3};
+var lot=document.getElementById('lot');
+
+tools.forEach(function(t){
+  var d=document.createElement('div');d.className='square';d.id='sq_'+t;
+  d.textContent='['+t+']';d.onclick=function(){compileAbility(t,t)};
+  lot.appendChild(d);
+});
+
+function ignitionValue(bit,usageWords){
+  var v=0;
+  usageWords.forEach(function(w){if(bit.text.indexOf(w)>-1)v+=2});
+  if(bit.text.length<=12)v+=1;              // smallest bit fits
+  if(tools.indexOf(bit.text)>-1)v+=2;       // known tool pv
+  return v; // synapse ignition value
+}
+
+function drainDiscussion(){
+  var text=document.getElementById('discuss').value.toLowerCase();
+  // drainage: break discussion into smallest bits, no grooming
+  var words=text.replace(/[^a-z_ ]/g,' ').split(/\s+/).filter(Boolean);
+  var pairs=[];
+  for(var i=0;i<words.length-1;i++)pairs.push(words[i]+'_'+words[i+1]);
+
+  state.bits=words.concat(pairs).map(function(w,i){
+    return {id:i,text:w,section:sectionFor(w),ignited:false,carries:null};
+  });
+  // excess drains to reservoir, secured raw by itself confidant
+  state.reservoir.push({raw:text,time:Date.now(),hold:'□ HOLD FORWARD WITHOUT TIME'});
+  localStorage.setItem('holodeck_reservoir',JSON.stringify(state.reservoir));
+  renderSections();
+  log('DRAINED '+state.bits.length+' bits. Ungroomed inside. Reservoir secured.');
+}
+
+function sectionFor(w){
+  if(w.indexOf('code')>-1||w.indexOf('language')>-1)return 'CREATE/DEFINE';
+  if(w.indexOf('secure')>-1||w.indexOf('save')>-1||w.indexOf('confidant')>-1)return 'CONFIDANT SAVE';
+  if(w.indexOf('moon')>-1||w.indexOf('credit')>-1)return 'MOON OBSERVER';
+  if(w.indexOf('scan')>-1||w.indexOf('pore')>-1||w.indexOf('sight')>-1)return 'SCANNER SIGHT';
+  return 'LOT PROPERTY';
+}
+
+function renderSections(){
+  var box=document.getElementById('sections');box.innerHTML='';
+  state.bits.forEach(function(b){
+    var d=document.createElement('div');
+    d.className='bit'+(b.ignited?' ignited':'');
+    d.innerHTML='<b>'+b.section+'</b><br>['+b.text+'] '+(b.ignited?'! ignited':'?')+
+      '<div class="small">smallest bit, drains to section it fits</div>';
+    box.appendChild(d);
+  });
+  document.getElementById('reservoir').textContent=
+    state.reservoir.length+' raw discussions held by itself confidant';
+}
+
+function useOnly(){
+  if(!state.bits.length)drainDiscussion();
+  var usage=document.getElementById('usage').value.toLowerCase().split(/\s+/);
+  // finite forensic: only bits matching usage, smallest first
+  var candidates=state.bits
+    .map(function(b){b.value=ignitionValue(b,usage);return b})
+    .filter(function(b){return b.value>=state.ignitionThreshold})
+    .sort(function(a,b){return a.text.length-b.text.length});
+
+  if(!candidates.length){log('No synapse ignition. Bits stay drained reservoir.');return}
+
+  var bit=candidates[0]; // usage only: one smallest ignited bit
+  bit.ignited=true;
+  bit.carries=bit.text.split('_')[0]; // opens carrying smaller one
+  var tool=tools.indexOf(bit.text)>-1?bit.text:
+           tools.indexOf(bit.carries+'_code')>-1?bit.carries+'_code':'secure_code';
+  compileAbility(bit.text,tool,bit);
+  renderSections();
+}
+
+function compileAbility(task,tool,bit){
+  // ability compiler: task device -> language machine
+  // reads whole land lot, dedicates property to holodeck toolset
+  document.querySelectorAll('.square').forEach(function(s){s.classList.remove('active')});
+  var sq=document.getElementById('sq_'+tool);if(sq)sq.classList.add('active');
+  state.active=tool;state.moonCredits+=25;
+  document.getElementById('moon').textContent=state.moonCredits;
+
+  var ability={
+    taskDevice:task,
+    languageMachine:'CHANNEL ['+tool+'] o ACTIVATE ['+tool+']',
+    lotRead:tools.map(function(t){return '['+t+'] □ pv'}),
+    propertyDedicated:'holodeck toolset: '+tool,
+    synapseIgnitionValue:bit?bit.value:'manual',
+    carriesSmaller:bit?bit.carries:null,
+    dedicatedToProgramWhole:true,
+    moonCredits:state.moonCredits,
+    result:'□ pv found - CODE SECURED AND SAVED'
+  };
+  state.secured.push(ability);
+  localStorage.setItem('holodeck_secured',JSON.stringify(state.secured));
+  log(JSON.stringify(ability,null,2));
+}
+function log(x){document.getElementById('out').textContent=x}
+drainDiscussion();
+</script></body></html>
